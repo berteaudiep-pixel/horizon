@@ -350,7 +350,7 @@ a.mini.lnk{display:inline-grid;place-items:center;text-decoration:none}
 .nxopt{display:grid;gap:8px;margin-bottom:10px}.nxopt label,.nxchk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}.nxchk{margin:6px 0;color:var(--ink)}
 .nxopt input[type=date]{border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--bg)}
 .bar.flash{animation:flash 0.65s ease-in-out 4;z-index:5}@keyframes flash{50%{box-shadow:0 0 0 4px var(--acc),0 0 18px var(--acc);transform:scaleY(1.25)}}
-.icb.wide.sync{background:var(--bg);color:var(--acc);border:1.5px solid var(--acc)}.icb.wide.sync.due{background:var(--acc);color:#fff}.icb.wide.sync .ic{color:var(--acc)}.icb.wide.sync.due .ic{color:#fff}
+.icb.wide.sync{background:var(--bg);color:var(--acc);border:1.5px solid var(--acc)}.icb.wide.sync.due{background:var(--acc);color:#fff}.icb.wide.sync .ic{color:var(--acc)}.ghf{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:8px 0}.ghf label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.ghf label.w{grid-column:1/-1}.ghf input{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--bg);color:var(--ink);font:inherit}.icb.wide.sync.due .ic{color:#fff}.icb.wide.sync.ok{border-color:#3fae5a;color:#2f8a47}.icb.wide.sync.ok .ic{color:#3fae5a}
 #syncDot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#d9485f;border:2px solid var(--bg)}
 .systep{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;margin:10px 0}.systep b.n{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:13px}
 a.sybig{color:var(--acc);text-decoration:none;font-weight:600}.sybig{width:100%;justify-content:center;font-size:16px;padding:14px;margin-top:6px;display:flex;align-items:center;gap:8px}
@@ -933,18 +933,20 @@ async function saveFile(name,data,type){if(IN_CLAUDE&&dl){try{await dl.save({fil
 // ---------- Synchroniser (Claude ↔ appli hors ligne) ----------
 const SYK='g27sync',syGet=()=>{try{return JSON.parse(localStorage.getItem(SYK)||'{}')}catch(_){return{}}},sySet=k=>{try{const o=syGet();o[k]=Date.now();localStorage.setItem(SYK,JSON.stringify(o))}catch(_){}};
 function syAgo(t){if(!t)return TT('jamais','never');const d=Math.floor((Date.now()-t)/864e5);return d<1?TT('aujourd’hui','today'):d===1?TT('hier','yesterday'):TT(`il y a ${d} j`,`${d} days ago`)}
-function syncUI(){const o=syGet(),last=Math.max(o.in||0,o.out||0),due=!last||Date.now()-last>3*864e5,b=$('#hdSync');if(!b)return;b.classList.toggle('due',due&&!IN_CLAUDE);$('#syncDot').hidden=!(due&&!IN_CLAUDE)}
+function syncUI(){const o=syGet(),last=Math.max(o.in||0,o.out||0),gon0=(()=>{try{return[ghOn(),!!(ghErr||ghNeedJoin)]}catch(_){return[false,false]}})(),gon=gon0[0],due=gon?gon0[1]:(!last||Date.now()-last>3*864e5)&&!IN_CLAUDE,b=$('#hdSync');if(!b)return;b.classList.toggle('due',due);$('#syncDot').hidden=!due}
 function openSync(){const o=syGet();$('#syLast').textContent=TT(`Dernière récupération : ${syAgo(o.in)} · dernier envoi : ${syAgo(o.out)}`,`Last import: ${syAgo(o.in)} · last export: ${syAgo(o.out)}`);
   const get=`<button class="primary sybig" id="syIn">⬇ ${IN_CLAUDE?TT('Récupérer depuis l’appli hors ligne','Import from the offline app'):TT('Récupérer depuis Claude','Import from Claude')}</button>`,
         put=`<button class="sybig" id="syOut">⬆ ${IN_CLAUDE?TT('Envoyer vers l’appli hors ligne','Send to the offline app'):TT('Envoyer vers Claude','Send to Claude')}</button>`;
   const other=IN_CLAUDE?TT('l’appli hors ligne','the offline app'):'Claude';
-  $('#syB').innerHTML=(IN_CLAUDE?put+get:get+put)+`<div class="systep"><b class="n">1</b><span>${TT(`Dans ${other} : <b>Synchroniser → Envoyer</b>, puis « Enregistrer dans Fichiers » (iCloud Drive).`,`In ${other}: <b>Sync → Send</b>, then “Save to Files” (iCloud Drive).`)}</span></div>
+  const gon=ghOn();$('#syB').innerHTML=(gon?`<button class="primary sybig" id="syNow">⟳ ${TT('Synchroniser maintenant','Sync now')}</button><p class="note" id="syGh"></p><div class="lab2">${TT('Ou à la main, avec un fichier :','Or by hand, with a file:')}</div>`:`<button class="sybig" id="syAuto">${TT('Activer la synchro automatique','Turn on automatic sync')}</button>`)+(IN_CLAUDE?put+get:get+put)+`<div class="systep"><b class="n">1</b><span>${TT(`Dans ${other} : <b>Synchroniser → Envoyer</b>, puis « Enregistrer dans Fichiers » (iCloud Drive).`,`In ${other}: <b>Sync → Send</b>, then “Save to Files” (iCloud Drive).`)}</span></div>
   <div class="systep"><b class="n">2</b><span>${TT('Ici : <b>Récupérer</b> et choisis le fichier <b>Horizon-sauvegarde…</b> le plus récent.','Here: <b>Import</b> and pick the latest <b>Horizon-sauvegarde…</b> file.')}</span></div>`+
   (IN_CLAUDE?'':`<a class="sybig btnlike" href="https://claude.ai/artifact/SC2BAb6qGn5E81DjA1UQoB" target="_blank" rel="noopener" id="syOpen">☁ ${TT('Ouvrir Horizon dans Claude','Open Horizon in Claude')}</a>`)+
   `<p class="note" id="syMsg"></p>`;
   document.querySelectorAll('.ov.open').forEach(x=>x.classList.remove('open'));$('#ovSync').classList.add('open')}
 $('#hdSync').onclick=openSync;
-document.addEventListener('click',e=>{const t=e.target.closest('#syIn,#syOut');if(!t)return;
+document.addEventListener('click',async e=>{const t=e.target.closest('#syIn,#syOut,#syNow,#syAuto');if(!t)return;
+  if(t.id==='syNow'){$('#syGh').textContent=TT('Synchronisation…','Syncing…');await ghSync(true);ghShow();return}
+  if(t.id==='syAuto'){$('#ovSync').classList.remove('open');setView('set');setTimeout(()=>{const c=document.querySelector('.ghc');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},200);return}
   if(t.id==='syIn'){window._syPending=true;$('#bkFile').click()}else{$('#bkSave').click();sySet('out');setTimeout(()=>{const m=$('#iomsg').textContent;if($('#syMsg'))$('#syMsg').textContent=m;syncUI()},800)}});
 addEventListener('focus',syncUI);syncUI();
 $('#wdSave').onclick=async()=>{const r=await saveFile('horizon-widget.json',JSON.stringify(widgetData()),'application/json');if(r!=='abort')$('#iomsg').textContent=TT('Fichier du widget prêt : enregistre-le dans iCloud Drive › Scriptable (Remplacer).','Widget file ready: save it to iCloud Drive › Scriptable (Replace).')};
@@ -1605,7 +1607,8 @@ $('#pf').addEventListener('click',e=>{const t=e.target;
 let saveT=null,writing=false,again=false;
 function status(t){$('#status').textContent=t}
 function save(){
-  try{localStorage.setItem('g27state',JSON.stringify(S))}catch(_){}
+  try{localStorage.setItem('g27state',JSON.stringify(S));localStorage.setItem('g27mt',Date.now())}catch(_){}
+  try{ghKick()}catch(_){}
   if(!ref){status('Enregistré dans ce navigateur');return}
   status('Enregistrement…');clearTimeout(saveT);saveT=setTimeout(flush,700);
 }
@@ -1709,7 +1712,7 @@ function setLang(l){if(l===LANG)return;LANG=l;
 function setUI(k,v){S.ui=Object.assign(ui(),{[k]:v});applyUI();save();renderSet()}
 function renderSet(){const u=ui(),a=ACC[u.acc]||ACC.rose;
   const seg=(k,opts)=>`<span class="seg">${opts.map(([v,l])=>`<button data-ui="${k}" data-v="${v}" class="${String(u[k])===String(v)?'on':''}">${l}</button>`).join('')}</span>`;
-  let h=`<div class="grid2"><section class="card"><h3>Langue</h3>${seg('lang',[['fr','🇫🇷 Français'],['en','🇬🇧 English']])}<p class="note">Le texte que tu as écrit (objectifs, notes, cartes) reste tel quel.</p></section>
+  let h=ghCard()+`<div class="grid2"><section class="card"><h3>Langue</h3>${seg('lang',[['fr','🇫🇷 Français'],['en','🇬🇧 English']])}<p class="note">Le texte que tu as écrit (objectifs, notes, cartes) reste tel quel.</p></section>
   <section class="card"><h3>Thème</h3>${seg('theme',[['auto','Automatique'],['light','Clair'],['dark','Sombre']])}</section>
   <section class="card"><h3>Couleur principale</h3><div class="sw">${Object.entries(ACC).map(([k,[n,c1,c2]])=>`<button data-ui="acc" data-v="${k}" class="${u.acc===k&&!u.acc1?'on':''}"><i style="background:linear-gradient(135deg,${c1},${c2})"></i><span>${n}</span></button>`).join('')}</div>
     <div class="palrow" style="margin-top:12px"><span>Personnaliser</span><label class="palrow">Couleur 1 <input type="color" id="uc1" value="${u.acc1||a[1]}"></label><label class="palrow">Couleur 2 <input type="color" id="uc2" value="${u.acc2||a[2]}"></label></div></section>
@@ -1724,7 +1727,7 @@ function renderSet(){const u=ui(),a=ACC[u.acc]||ACC.rose;
   <section class="card"><h3>Aperçu</h3><div class="hero" style="margin:0;padding:14px 16px"><div><div class="hb" style="font-size:20px">Horizon</div><div class="hs">${LANG==='en'?'This is how your header looks':'Voici ton en-tête'}</div></div></div><div class="acts"><button class="primary">${LANG==='en'?'Main button':'Bouton principal'}</button><button>${LANG==='en'?'Button':'Bouton'}</button></div></section></div>
   <section class="card"><h3>Couleurs des catégories</h3><div class="ccl">${S.cats.map(c=>`<label class="palrow"><input type="color" data-cc="${esc(c.id)}" value="${esc(c.color||'#6b7280')}"><span data-noi18n>${esc(c.name)}</span></label>`).join('')}</div></section>
   <div class="acts"><button class="danger" id="uireset">Réinitialiser l’apparence</button></div><p class="note">Les réglages sont enregistrés et suivent tes appareils.</p>`;
-  $('#setv').innerHTML=h;panel();runChip();remBadge()}
+  $('#setv').innerHTML=h;panel();runChip();remBadge();try{ghShow()}catch(_){}}
 $('#setv').addEventListener('click',e=>{const b=e.target.closest('[data-ui]');if(b){const k=b.dataset.ui;let v=b.dataset.v;if(k==='size')v=+v;
     if(k==='acc'){S.ui=Object.assign(ui(),{acc:v,acc1:'',acc2:''});applyUI();save();renderSet();return}setUI(k,v);return}
   if(e.target.id==='uireset'){S.ui=Object.assign({},UI0,{lang:ui().lang});applyUI();save();renderSet()}});
@@ -1763,6 +1766,85 @@ addEventListener('online',()=>{if(ref)flush()});
       S=o;lastSaved=d.json;try{localStorage.setItem('g27state',JSON.stringify(S))}catch(_){}(wdrag||drag)||rv();status('Enregistré · synchronisé sur tes appareils')}}catch(_){}
   },()=>{clearTimeout(tm);status('Synchronisation indisponible : enregistré dans ce navigateur')});
 })();
+// ---------- synchro automatique via un dépôt GitHub privé ----------
+const GHK='g27gh',GHB='g27ghBase',GHBT='g27ghBaseTx',GHM='g27mt';
+const ghCfg=()=>{try{return JSON.parse(localStorage.getItem(GHK)||'null')}catch(_){return null}};
+const ghOn=()=>{const c=ghCfg();return !!(c&&c.t&&c.o&&c.r&&c.on!==false)};
+let ghNeedJoin=false,ghBusy=false,ghAgain=false,ghT=null,ghLast=null,ghErr='',ghLastJ='';
+try{ghLast=+localStorage.getItem('g27ghAt')||null}catch(_){}
+const J_=x=>JSON.stringify(x),EQ=(a,b)=>J_(a)===J_(b);
+function m3(b,l,r,lNew){
+  if(EQ(l,r))return l;if(b!==undefined&&EQ(l,b))return r;if(b!==undefined&&EQ(r,b))return l;
+  if(Array.isArray(l)&&Array.isArray(r)){const idd=x=>x&&typeof x==='object'&&!Array.isArray(x)&&x.id!=null;const B=Array.isArray(b)?b:[];
+    if(l.every(idd)&&r.every(idd))return mById(B,l,r,lNew);
+    const bs=new Set(B.map(J_)),rs=new Set(r.map(J_)),ls=new Set(l.map(J_));
+    const out=l.filter(x=>{const k=J_(x);return !(bs.has(k)&&!rs.has(k))});
+    for(const x of r){const k=J_(x);if(!ls.has(k)&&!bs.has(k))out.push(x)}return out}
+  if(l&&r&&typeof l==='object'&&typeof r==='object'&&!Array.isArray(l)&&!Array.isArray(r)){const B=b&&typeof b==='object'&&!Array.isArray(b)?b:{},o={};
+    for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const inL=k in l,inR=k in r,inB=k in B;
+      if(inL&&inR)o[k]=m3(B[k],l[k],r[k],lNew);else if(inL){if(!(inB&&EQ(B[k],l[k])))o[k]=l[k]}else{if(!(inB&&EQ(B[k],r[k])))o[k]=r[k]}}return o}
+  return lNew?l:r}
+function mById(b,l,r,lNew){const B=new Map(b.filter(x=>x&&x.id!=null).map(x=>[x.id,x])),R=new Map(r.map(x=>[x.id,x])),L=new Set(l.map(x=>x.id)),out=[];
+  for(const x of l){if(R.has(x.id))out.push(m3(B.get(x.id),x,R.get(x.id),lNew));else if(!(B.has(x.id)&&EQ(B.get(x.id),x)))out.push(x)}
+  r.forEach((x,i)=>{if(L.has(x.id))return;if(B.has(x.id)&&EQ(B.get(x.id),x))return;let pos=out.length;for(let j=i-1;j>=0;j--){const k=out.findIndex(y=>y.id===r[j].id);if(k>=0){pos=k+1;break}}out.splice(pos,0,x)});return out}
+const b64e=s=>{const u=new TextEncoder().encode(s);let o='';for(let i=0;i<u.length;i+=0x8000)o+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(o)};
+const b64d=s=>{const bin=atob(s.replace(/\s/g,'')),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u)};
+async function ghReq(path,opt){const c=ghCfg();const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(c.o)}/${encodeURIComponent(c.r)}/contents/${path}`,Object.assign({cache:'no-store'},opt||{},{headers:Object.assign({Authorization:'Bearer '+c.t,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},(opt||{}).headers||{})}));return r}
+async function ghGet(path){const r=await ghReq(path);if(r.status===404)return{sha:null,data:null};if(!r.ok)throw new Error('get '+r.status);const j=await r.json();let txt=j.content&&j.encoding==='base64'?b64d(j.content):null;
+  if(txt==null){const r2=await ghReq(path,{headers:{Accept:'application/vnd.github.raw+json'}});if(!r2.ok)throw new Error('raw '+r2.status);txt=await r2.text()}return{sha:j.sha,data:JSON.parse(txt)}}
+async function ghPut(path,obj,sha){const body={message:'Horizon · synchro '+new Date().toISOString().slice(0,16).replace('T',' ')+' ('+ghDev()+')',content:b64e(JSON.stringify(obj))};if(sha)body.sha=sha;
+  const r=await ghReq(path,{method:'PUT',body:JSON.stringify(body),headers:{'Content-Type':'application/json'}});if(r.status===409||r.status===422)return 'conflict';if(!r.ok)throw new Error('put '+r.status);return 'ok'}
+const ghDev=()=>IN_CLAUDE?'Claude':/iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(navigator.userAgent)?'iPhone':'ordi';
+function ghBase(){try{return{S:JSON.parse(localStorage.getItem(GHB)||'null'),T:JSON.parse(localStorage.getItem(GHBT)||'null')}}catch(_){return{S:null,T:null}}}
+function ghSetBase(s,t){try{localStorage.setItem(GHB,JSON.stringify(s));if(t)localStorage.setItem(GHBT,JSON.stringify(t))}catch(_){}}
+async function persistTx(changed){TX=Object.values(TXM).flat();revMax();try{localStorage.setItem('g27tx',JSON.stringify(TXM))}catch(_){}
+  if(DB){for(const m of changed){try{await DB.doc('tx/'+m).set({rows:JSON.stringify(TXM[m]||[]),at:Date.now()})}catch(_){}}try{await DB.doc('tx/index').set({months:Object.keys(TXM).sort(),at:Date.now()})}catch(_){}}}
+function ghMsg(){const c=ghCfg();if(!c||!c.t)return TT('Synchro automatique : pas encore configurée (Réglages).','Auto sync: not set up yet (Settings).');
+  if(ghErr)return TT('Synchro automatique : ','Auto sync: ')+ghErr;
+  if(!navigator.onLine)return TT('Hors ligne : tes changements partiront au retour d’internet.','Offline: your changes will be sent when you’re back online.');
+  return ghLast?TT('Synchro automatique · dernière à ','Auto sync · last at ')+new Date(ghLast).toLocaleTimeString(LANG==='en'?'en-GB':'fr-FR',{hour:'2-digit',minute:'2-digit'})+(new Date(ghLast).toDateString()!==new Date().toDateString()?' ('+new Date(ghLast).toLocaleDateString(LANG==='en'?'en-GB':'fr-FR')+')':''):TT('Synchro automatique activée.','Auto sync on.')}
+function ghShow(){const m=ghNeedJoin?TT('Cet appareil rejoint la synchro : choisis quelles données garder.','This device is joining sync: choose which data to keep.'):ghMsg();const jb=$('#ghJoin');if(jb)jb.innerHTML=ghNeedJoin?`<div class="acts"><button class="primary" id="ghJc">${TT('Utiliser les données déjà synchronisées (recommandé)','Use the data already synced (recommended)')}</button><button id="ghJl">${TT('Remplacer par celles de cet appareil','Replace with this device’s data')}</button></div>`:'';const a=$('#ghStat');if(a)a.textContent=m;const b=$('#syGh');if(b)b.textContent=m;const h=$('#hdSync');if(h){h.classList.toggle('ok',ghOn()&&!ghErr&&!!ghLast);h.title=m}syncUI()}
+function ghKick(delay){if(!ghOn())return;clearTimeout(ghT);ghT=setTimeout(()=>ghSync(),delay==null?4000:delay)}
+async function ghSync(manual){if(!ghOn())return false;if(!navigator.onLine){ghShow();return false}if(ghBusy){ghAgain=true;return false}ghBusy=true;let ok=false;
+  try{for(let attempt=0;attempt<3;attempt++){
+    const [rs,rt]=await Promise.all([ghGet('state.json'),ghGet('tx.json')]);const base=ghBase();
+    const lmt=+localStorage.getItem(GHM)||0,rmt=rs.data&&rs.data.mt||0,lNew=lmt>=rmt;
+    const RS=rs.data&&rs.data.S?migrate(rs.data.S):null,RT=rt.data&&rt.data.txm||null;
+    const L=JSON.parse(JSON.stringify(S)),LT=TXM;let M,MT;
+    if(base.S==null&&RS){const j=(ghCfg()||{}).join;if(!j){ghNeedJoin=true;break}
+      if(j==='cloud'){M=RS;MT=RT||LT}else{M=L;MT=LT}}
+    else{M=RS?migrate(m3(base.S==null?undefined:base.S,L,RS,lNew)):L;MT=RT?m3(base.T==null?undefined:base.T,LT,RT,lNew):LT}
+    if(M&&Array.isArray(M.sessions)){const seen=new Set();M.sessions=M.sessions.filter(x=>{if(!x.auto||x.ev||x.done)return true;const k=x.item+'|'+x.date+'|'+x.start;if(seen.has(k))return false;seen.add(k);return true})}
+    if(!valid(M))throw new Error('merge');
+    if(!EQ(M,L)){S=M;try{localStorage.setItem('g27state',JSON.stringify(S))}catch(_){}if(ref)flushNow();rv()}
+    if(!EQ(MT,LT)){const ch=Object.keys(MT).filter(m=>!EQ(MT[m],LT[m]));TXM=MT;await persistTx(ch);if(view==='exp')renderExp()}
+    let res='ok';const mt=Math.max(lmt,rmt,Date.now());
+    if(!RS||!EQ(M,RS))res=await ghPut('state.json',{v:1,mt,dev:ghDev(),S:M},rs.sha);
+    if(res==='ok'&&(!RT||!EQ(MT,RT)))res=await ghPut('tx.json',{v:1,mt,dev:ghDev(),txm:MT},rt.sha);
+    if(res==='conflict')continue;ghNeedJoin=false;
+    ghSetBase(M,EQ(MT,base.T)?null:MT);ghLastJ=JSON.stringify(S);ghLast=Date.now();try{localStorage.setItem('g27ghAt',ghLast)}catch(_){}ghErr='';ok=true;break}
+    if(!ok&&!ghNeedJoin)ghErr=TT('conflit répété, réessaie.','repeated conflict, try again.')}
+  catch(e){const m=String(e&&e.message||e);ghErr=/ 401| 403/.test(m)?TT('clé refusée (vérifie la clé et ses droits « Contents »).','key refused (check the key and its “Contents” permission).'):/ 404/.test(m)?TT('dépôt introuvable (vérifie le nom).','repository not found (check the name).'):/Failed to fetch|NetworkError|Load failed/i.test(m)?(IN_CLAUDE?TT('GitHub n’est pas joignable depuis Claude ici.','GitHub can’t be reached from Claude here.'):TT('pas de connexion.','no connection.')):TT('erreur ','error ')+m}
+  ghBusy=false;ghShow();if(ghAgain){ghAgain=false;ghKick(1000)}return ok}
+async function flushNow(){clearTimeout(saveT);await flush()}
+addEventListener('online',()=>ghKick(500));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ghOn()&&(!ghLast||Date.now()-ghLast>20000))ghKick(300)});
+setTimeout(()=>ghKick(0),IN_CLAUDE?4000:1200);
+
+function ghCard(){const c=ghCfg()||{o:'berteaudiep-pixel',r:'horizon-data',t:''};
+  return `<section class="card ghc"><h3>${TT('Synchronisation automatique','Automatic sync')}</h3>
+  <p class="note">${TT('Tes données passent par ton dépôt GitHub <b>privé</b> : iPhone, iPad et Claude se mettent à jour tout seuls dès qu’il y a internet. Hors ligne, les changements partent au retour d’internet.','Your data goes through your <b>private</b> GitHub repository: iPhone, iPad and Claude update themselves whenever online. Offline changes are sent when you’re back online.')}</p>
+  <div class="ghf"><label>${TT('Compte GitHub','GitHub account')}<input id="ghO" value="${esc(c.o)}" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label>${TT('Dépôt privé','Private repository')}<input id="ghR" value="${esc(c.r)}" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+  <label class="w">${TT('Clé d’accès (token), gardée seulement sur cet appareil','Access key (token), kept on this device only')}<input id="ghT" type="password" value="${esc(c.t||'')}" placeholder="github_pat_…" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"></label></div>
+  <div class="acts"><button class="primary" id="ghGo">${c.t&&c.on!==false?TT('Synchroniser maintenant','Sync now'):TT('Activer','Turn on')}</button>${c.t?`<button id="ghOff">${TT('Désactiver sur cet appareil','Turn off on this device')}</button>`:''}</div>
+  <div id="ghJoin"></div><p class="note" id="ghStat"></p></section>`}
+$('#setv').addEventListener('click',async e=>{const t=e.target;
+  if(t.id==='ghGo'){const o=$('#ghO').value.trim(),rp=$('#ghR').value.trim(),tk=$('#ghT').value.trim();if(!o||!rp||!tk){$('#ghStat').textContent=TT('Remplis les trois champs.','Fill in the three fields.');return}
+    const old=ghCfg()||{};try{localStorage.setItem(GHK,JSON.stringify({o,r:rp,t:tk,on:true,join:old.o===o&&old.r===rp?old.join:undefined}))}catch(_){}ghErr='';$('#ghStat').textContent=TT('Connexion…','Connecting…');await ghSync(true);renderSet();ghShow();return}
+  if(t.id==='ghOff'){try{localStorage.removeItem(GHK);localStorage.removeItem(GHB);localStorage.removeItem(GHBT)}catch(_){}ghErr='';ghLast=null;renderSet();ghShow();return}
+  if(t.id==='ghJc'||t.id==='ghJl'){const c=ghCfg();if(!c)return;c.join=t.id==='ghJc'?'cloud':'local';try{localStorage.setItem(GHK,JSON.stringify(c))}catch(_){}ghNeedJoin=false;$('#ghStat').textContent=TT('Synchronisation…','Syncing…');await ghSync(true);ghShow()}});
+
+if(window._t)Object.assign(_t,{ghSync,ghMsg,ghCfg,save,ghNeed:()=>ghNeedJoin,ghJoinOk:()=>{ghNeedJoin=false}});
 }
 </script>
 </body>
