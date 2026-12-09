@@ -1146,7 +1146,7 @@ function renderToday(){
   const due=dueList().filter(([i,w])=>!w.startsWith('Inscription'));
   const ql=S.quizLog||[],td=ql.filter(x=>new Date(x.at).toDateString()===new Date().toDateString());
   const leaf=S.items.filter(i=>i.cat!=='jal'&&!kids(i.id).length),wk=S.sessions.filter(x=>!x.ev&&N(x.date)>=mon(TODAY)&&N(x.date)<mon(TODAY)+7),wd=wk.filter(x=>x.done).reduce((a,x)=>a+x.dur,0),wp=wk.reduce((a,x)=>a+x.dur,0);
-  let h=`<div class="hero"><div><div class="hd">${JOURS[d.getUTCDay()]} ${d.getUTCDate()} ${MO[d.getUTCMonth()]} ${d.getUTCFullYear()}</div><div class="hb">${ts.length?ts.length+' créneau'+(ts.length>1?'x':'')+' aujourd’hui':'Journée libre dans le planning'}</div>
+  let h=`<div class="hero"><div><div class="hd">${JOURS[d.getUTCDay()]} ${d.getUTCDate()} ${MO[d.getUTCMonth()]} ${d.getUTCFullYear()}</div><div class="hb">${ts.length?(LANG==='en'?ts.length+' slot'+(ts.length>1?'s':'')+' today':ts.length+' créneau'+(ts.length>1?'x':'')+' aujourd’hui'):'Journée libre dans le planning'}</div>
   <div class="hs">Semaine : ${hm(wd)} faites sur ${hm(wp)} prévues · ${leaf.filter(i=>i.done).length}/${leaf.length} objectifs terminés</div></div>
   <div class="ring" style="--p:${wp?Math.round(wd/wp*100):0}"><span>${wp?Math.round(wd/wp*100):0} %</span></div></div>`;
   if(run)h+=`<div class="card run"><div><b>⏱ ${esc(run.name)}</b><span class="note">Chrono en cours · ${hm(realMin(run))}</span></div><button class="primary" id="tdStop">■ Arrêter</button></div>`;
