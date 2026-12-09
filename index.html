@@ -346,9 +346,14 @@ a.mini.lnk{display:inline-grid;place-items:center;text-decoration:none}
 .ytb{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;background:var(--acc);color:#fff;font-size:9px;flex:none}
 .pdfpg{display:grid;gap:10px;margin-top:10px}.pdfpg img{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
 .g2r{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;align-items:start;margin-bottom:14px}
+.nxcard{background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0 12px}.nxcard small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.nxopt{display:grid;gap:8px;margin-bottom:10px}.nxopt label,.nxchk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}.nxchk{margin:6px 0;color:var(--ink)}
+.nxopt input[type=date]{border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--bg)}
+.bar.flash{animation:flash 0.65s ease-in-out 4;z-index:5}@keyframes flash{50%{box-shadow:0 0 0 4px var(--acc),0 0 18px var(--acc);transform:scaleY(1.25)}}
 .box.wide{max-width:min(960px,96vw)}
 .btnlike{display:inline-flex;align-items:center;cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 14px;min-height:40px}.btnlike:hover{background:var(--soft)}a.icb{color:var(--acc)}
 </style>
+<div class="ov" id="ovNext"><div class="box"><button class="xbtn" data-close aria-label="Fermer">✕</button><div id="nxB"></div></div></div>
 <div class="ov" id="ovRes"><div class="box"><button class="xbtn" data-close aria-label="Fermer">✕</button><h2 id="resT">Cours & ressources</h2><div id="resL"></div></div></div>
 <div class="ov" id="ovPdf"><div class="box wide"><button class="xbtn" data-close aria-label="Fermer">✕</button><h2 id="pdfT">Fiche</h2><div class="acts"><button class="primary" id="pdfDl">Télécharger le PDF</button></div><div id="pdfPg" class="pdfpg"></div><p class="note" id="pdfNo" hidden>Cet aperçu n’est pas disponible ici : « Télécharger le PDF » l’enregistre sur ton appareil.</p></div></div>
 <div class="ov" id="ovIO"><div class="box"><button class="xbtn" data-close aria-label="Fermer">✕</button>
@@ -745,7 +750,7 @@ $('#panel').addEventListener('change',e=>{
   if(t.id==='fcap')i.cap=t.value===''?null:Math.max(0,+t.value);
   if(t.id==='fr')i.remind=t.value;
   if(t.id==='pcol')i.color=t.value;
-  if(t.id==='fd'){i.done=t.checked;if(t.checked)stopTimer(i)}
+  if(t.id==='fd'){i.done=t.checked;if(t.checked){stopTimer(i);setTimeout(()=>afterDone(i.id),0)}}
   if(t.id==='fno')i.notes=t.value;
   commit();
 });
@@ -763,7 +768,7 @@ $('#panel').addEventListener('click',e=>{
   const i=item(sel);if(!i)return;
   if(b.id==='tstart'){snap();for(const x of S.items)stopTimer(x);i.running=Date.now();commit()}
   if(b.id==='tstop'){snap();stopTimer(i);commit()}
-  if(b.id==='tdone'){snap();stopTimer(i);i.done=true;commit()}
+  if(b.id==='tdone'){snap();stopTimer(i);i.done=true;commit();afterDone(i.id)}
   if(b.id==='sub'){snap();const k=kids(i.id),st=k.length?ISO(Math.max(...k.map(x=>N(x.end)))+1):i.start;const n={...it([uid(),i.cat,i.id,'Nouveau sous-objectif',st,ISO(N(st)+27),2])};
     const last=k.length?k[k.length-1]:i;S.items.splice(S.items.indexOf(last)+1,0,n);sel=n.id;commit();setTimeout(()=>{const f=$('#fn');f&&f.select()},0)}
   if(b.id==='dup'){snap();const n={...clone(i),id:uid(),name:i.name+' (copie)',logged:0,running:null};S.items.splice(S.items.indexOf(i)+1,0,n);for(const k of kids(i.id).reverse())S.items.splice(S.items.indexOf(n)+1,0,{...clone(k),id:uid(),parent:n.id,logged:0,running:null});sel=n.id;commit()}
@@ -853,6 +858,47 @@ $('#imp').onclick=()=>{try{const o=JSON.parse($('#iotext').value);if(!valid(o))t
 $('#reset').onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer : tout remplacer';return}snap();S=migrate(clone(DEF));sel=null;selCat=null;commit();$('#ovIO').classList.remove('open');b.dataset.ok='';b.textContent='Revenir au plan de départ'};
 $('#offl').onclick=()=>offline();
 const IN_CLAUDE=typeof window.claude!=='undefined';
+// ---------- étape terminée → proposer d’avancer l’étape suivante ----------
+const TT=(fr,en)=>LANG==='en'?en:fr;let NX=null;
+function nextSteps(i){if(!i.parent)return[];return S.items.filter(x=>x.parent===i.parent&&x.id!==i.id&&!x.done&&N(x.start)>=N(i.start)).sort((a,b)=>N(a.start)-N(b.start))}
+function afterDone(id){const i=item(id);if(!i)return;
+  // les créneaux d’étude à venir de l’étape finie sont libérés
+  const before=S.sessions.length;S.sessions=S.sessions.filter(x=>!(x.item===i.id&&x.auto&&!x.done&&N(x.date)>=TODAY));const freed=before!==S.sessions.length;
+  const L=nextSteps(i);if(!L.length){if(freed){autoPlan(mon(TODAY),false);commit()}return}
+  const nx=L[0],dur=N(nx.end)-N(nx.start),early=N(i.end)>TODAY;
+  NX={i:i.id,nx:nx.id};const tom=ISO(Math.max(TODAY+1,N(i.start)));
+  $('#nxB').innerHTML=`<h2>${TT('Étape terminée','Step finished')}</h2>
+  <p style="margin:0 0 6px"><b>${esc(i.name)}</b> ${early?TT(`· prévue jusqu’au ${fmt(i.end)}, finie en avance`,`· planned until ${fmt(i.end)}, finished early`):''}</p>
+  <div class="nxcard"><div class="lab2">${TT('Étape suivante','Next step')}</div><b>${esc(nx.name)}</b><small>${TT('prévue','planned')} ${fmt(nx.start)} → ${fmt(nx.end)} · ${+nx.hpw||0} h/${TT('sem','wk')} · ${Math.round((dur+1)/7*10)/10} ${TT('sem.','wk')}</small>
+  <button class="mini" id="nxSee" style="margin-top:8px">${TT('Voir dans le planning','Show in planner')}</button></div>
+  <div class="lab2">${TT('Tu veux la commencer quand ?','When do you want to start it?')}</div>
+  <div class="nxopt"><label><input type="radio" name="nxw" value="tom" checked> ${TT('Dès demain','From tomorrow')} (${fmt(tom)})</label>
+  <label><input type="radio" name="nxw" value="date"> ${TT('À une date précise','On a set date')} <input type="date" id="nxD" value="${tom}" min="${ISO(TODAY)}"></label>
+  <label><input type="radio" name="nxw" value="keep"> ${TT('Garder les dates prévues','Keep the planned dates')}</label></div>
+  ${L.length>1?`<label class="nxchk"><input type="checkbox" id="nxAll" checked> ${TT(`Décaler aussi les ${L.length-1} étape(s) d’après du même écart`,`Also move the ${L.length-1} later step(s) by the same amount`)}</label>`:''}
+  ${early?`<label class="nxchk"><input type="checkbox" id="nxCut" checked> ${TT(`Finir « ${esc(i.name)} » aujourd’hui dans le planning`,`End “${esc(i.name)}” today in the planner`)}</label>`:''}
+  <p class="note">${TT('La durée de l’étape est gardée. Les créneaux de la semaine sont replanifiés automatiquement.','The step keeps its length. This week’s study slots are re-planned automatically.')}</p>
+  <div class="acts"><button class="primary" id="nxOk">${TT('Valider','Confirm')}</button><button id="nxNo">${TT('Plus tard','Later')}</button></div>`;
+  document.querySelectorAll('.ov.open').forEach(o=>o.classList.remove('open'));$('#ovNext').classList.add('open');commit()}
+function showInPlan(id){$('#ovNext').classList.remove('open');setView('gantt');sel=id;selCat=null;render();
+  setTimeout(()=>{const b=document.querySelector(`[data-bar="${CSS.escape(id)}"]`);if(b){const sc=b.closest('.scroller');if(sc){const r=b.getBoundingClientRect(),q=sc.getBoundingClientRect();sc.scrollBy({top:r.top-q.top-q.height/2,left:r.left-q.left-q.width/3,behavior:'smooth'})}else b.scrollIntoView({block:'center'});b.classList.add('flash');setTimeout(()=>b.classList.remove("flash"),2600)}},600)}
+document.addEventListener('click',e=>{const t=e.target;if(!NX)return;
+  if(t.id==='nxD'){const r=document.querySelector('input[name=nxw][value=date]');if(r)r.checked=true;return}
+  if(t.id==='nxSee'){showInPlan(NX.nx);return}
+  if(t.id==='nxNo'){$('#ovNext').classList.remove('open');NX=null;return}
+  if(t.id!=='nxOk')return;
+  const i=item(NX.i),nx=item(NX.nx);if(!i||!nx)return;const w=(document.querySelector('input[name=nxw]:checked')||{}).value||'keep';
+  snap();if($('#nxCut')&&$('#nxCut').checked&&N(i.end)>TODAY)i.end=ISO(Math.max(N(i.start),TODAY));
+  let moved=[];
+  if(w!=='keep'){const target=w==='tom'?ISO(Math.max(TODAY+1,N(i.start))):($('#nxD').value||ISO(TODAY+1));const delta=N(target)-N(nx.start);
+    if(delta){const list=$('#nxAll')&&$('#nxAll').checked?nextSteps(i):[nx];
+      for(const x of list){x.start=ISO(N(x.start)+delta);x.end=ISO(N(x.end)+delta);moved.push(x)}
+      // créneaux auto hors des nouvelles dates : retirés ; semaines à venir : replanifiées
+      const ids=new Set(moved.map(x=>x.id));S.sessions=S.sessions.filter(x=>!(ids.has(x.item)&&x.auto&&!x.done&&N(x.date)>=TODAY));
+      const wk=mon(TODAY);S.planned=(S.planned||[]).filter(d=>N(d)<wk)}}
+  autoPlan(mon(TODAY),false);commit();
+  status(moved.length?TT(`« ${nx.name} » commence le ${fmt(nx.start)}.`,`“${nx.name}” now starts on ${fmt(nx.start)}.`):TT('Dates gardées.','Dates kept.'));
+  const id=nx.id;NX=null;showInPlan(id)});
 let pdfCur=null;
 document.addEventListener('click',e=>{const rb=e.target.closest('[data-resov]');if(rb){e.preventDefault();const i=item(rb.dataset.resov);if(!i)return;$('#resT').textContent=i.name;$('#resL').innerHTML=resHTML(i,false);document.querySelectorAll('.ov.open').forEach(o=>o.classList.remove('open'));$('#ovRes').classList.add('open');return}
   const a=e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');if(!/^pdf\//.test(h)&&!(IN_CLAUDE&&/^\/_blob\//.test(h)))return;e.preventDefault();
