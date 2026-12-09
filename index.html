@@ -350,7 +350,7 @@ a.mini.lnk{display:inline-grid;place-items:center;text-decoration:none}
 .nxopt{display:grid;gap:8px;margin-bottom:10px}.nxopt label,.nxchk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}.nxchk{margin:6px 0;color:var(--ink)}
 .nxopt input[type=date]{border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--bg)}
 .bar.flash{animation:flash 0.65s ease-in-out 4;z-index:5}@keyframes flash{50%{box-shadow:0 0 0 4px var(--acc),0 0 18px var(--acc);transform:scaleY(1.25)}}
-.icb.wide.sync{background:var(--bg);color:var(--acc);border:1.5px solid var(--acc)}.icb.wide.sync.due{background:var(--acc);color:#fff}
+.icb.wide.sync{background:var(--bg);color:var(--acc);border:1.5px solid var(--acc)}.icb.wide.sync.due{background:var(--acc);color:#fff}.icb.wide.sync .ic{color:var(--acc)}.icb.wide.sync.due .ic{color:#fff}
 #syncDot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#d9485f;border:2px solid var(--bg)}
 .systep{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;margin:10px 0}.systep b.n{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:13px}
 a.sybig{color:var(--acc);text-decoration:none;font-weight:600}.sybig{width:100%;justify-content:center;font-size:16px;padding:14px;margin-top:6px;display:flex;align-items:center;gap:8px}
@@ -956,7 +956,7 @@ $('#bkSave').onclick=async()=>{const data=JSON.stringify({horizon:1,at:new Date(
 $('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());const st=o&&o.horizon?o.S:o;if(!valid(st))throw 0;snap();S=migrate(st);sel=null;selCat=null;
   if(o.txm&&typeof o.txm==='object'){TXM=o.txm;TX=Object.values(TXM).flat();revMax();try{localStorage.setItem('g27tx',JSON.stringify(TXM))}catch(_){}
     if(DB){for(const m of Object.keys(TXM).sort()){try{await DB.doc('tx/'+m).set({rows:JSON.stringify(TXM[m]),at:Date.now()})}catch(_){}}try{await DB.doc('tx/index').set({months:Object.keys(TXM).sort(),at:Date.now()})}catch(_){}}}
-  sySet('in');syncUI();if($('#syMsg'))$('#syMsg').textContent=TT('Données récupérées.','Data imported.');commit();$('#iomsg').textContent='Restauré'+(o.at?' (sauvegarde du '+fmt(o.at.slice(0,10))+')':'')+'.'}catch(_){$('#iomsg').textContent='Fichier non valide : rien n’a changé.'}};
+  sySet('in');syncUI();if($('#syMsg'))$('#syMsg').textContent=TT('Données récupérées.','Data imported.');commit();$('#iomsg').textContent='Restauré'+(o.at?' (sauvegarde du '+fmt(o.at.slice(0,10))+')':'')+'.';sySet('in');syncUI()}catch(_){$('#iomsg').textContent='Fichier non valide : rien n’a changé.'}if($('#syMsg'))$('#syMsg').textContent=$('#iomsg').textContent;window._syPending=false};
 $('#ics').onclick=async()=>{
   const st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',f=s=>s.replace(/-/g,''),tx=s=>String(s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
   let ics='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Horizon//FR\r\nCALSCALE:GREGORIAN\r\n';
