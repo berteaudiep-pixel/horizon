@@ -346,6 +346,7 @@ a.mini.lnk{display:inline-grid;place-items:center;text-decoration:none}
 .ytb{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;background:var(--acc);color:#fff;font-size:9px;flex:none}
 .pdfpg{display:grid;gap:10px;margin-top:10px}.pdfpg img{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
 .g2r{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;align-items:start;margin-bottom:14px}
+.calbox{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--cream);border:1px dashed var(--line);font-size:14px;display:grid;gap:8px}.calbox.fresh{border-color:var(--acc)}.calbox button{justify-self:start}
 .nkrow{display:flex;gap:8px;align-items:center;margin:-4px 0 10px}.nkrow input:not([type=color]){flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);font:inherit}.nkrow input[type=color]{width:40px;height:38px;border:1px solid var(--line);border-radius:10px;padding:2px;background:var(--bg)}
 .dkx{margin-left:6px;opacity:.55;font-size:.85em}.dkx:hover{opacity:1}
 .nxcard{background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0 12px}.nxcard small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
@@ -1237,7 +1238,8 @@ function dayForm(){if(!dayEdit)return'';const x=dayEdit.id?sess(dayEdit.id):null
   <div class="chips" style="margin:6px 0 10px">${Object.entries(evk()).map(([k,[n,c]])=>`<button class="chip${ev.k===k?' on':''}" data-dk="${esc(k)}" style="--c:${esc(c)}"><i style="background:${esc(c)}"></i>${esc(n)}${(S.evk2||{})[k]?`<span class="dkx" data-dkx="${esc(k)}" title="Supprimer ce type">✕</span>`:''}</button>`).join('')}<button class="chip" id="nkAdd">+ Nouveau type</button></div>
   <div class="nkrow" id="nkRow" hidden><input id="nkN" placeholder="Nom du type (ex. Piano, Dentiste)" maxlength="24"><input type="color" id="nkC" value="#c9727b" aria-label="Couleur"><button class="primary" id="nkOk">Ajouter</button></div>
   <div class="two3"><label class="f">Jour<input type="date" id="df_day" value="${date}"></label><label class="f">Début<input type="time" id="df_s" step="900" value="${hhmm(st)}"></label><label class="f">Durée<select id="df_d">${[15,30,45,60,90,120,180,240,480].map(m=>`<option value="${m}"${m===du?' selected':''}>${m<60?m+' min':(m/60)+' h'}</option>`).join('')}</select></label></div>
-  <div class="acts"><button class="primary" id="df_ok">Enregistrer</button>${x?'<button class="danger" id="df_del">Supprimer</button>':''}</div></div>`}
+  <div class="acts"><button class="primary" id="df_ok">Enregistrer</button>${x?'<button class="danger" id="df_del">Supprimer</button>':''}</div>
+  ${x?`<div class="calbox${dayEdit.fresh?' fresh':''}">${dayEdit.fresh?`<b>${TT('Événement enregistré.','Event saved.')}</b> `:''}${TT('Pour recevoir une notification 30 min avant :','To get a notification 30 min before:')}<button id="df_ics">📅 ${TT('Ajouter à mon calendrier (alerte 30 min)','Add to my calendar (30-min alert)')}</button></div>`:''}</div>`}
 function reflow(dateIso,ev){// libère les créneaux d’étude automatiques qui chevauchent, puis replace les minutes dans la semaine
   const a=ev.start,b=ev.start+ev.dur,hit=S.sessions.filter(x=>!x.ev&&x.auto&&!x.done&&x.date===dateIso&&x.start<b&&x.start+x.dur>a);
   if(!hit.length)return 0;S.sessions=S.sessions.filter(x=>!hit.includes(x));const ws=mon(N(dateIso));autoPlan(ws,false);return hit.length}
@@ -1258,7 +1260,12 @@ $('#todayv').addEventListener('click',e=>{const t=e.target;
     if(x&&!x.ev){x.start=st;x.dur=Math.max(15,Math.round(du/15)*15);x.auto=false;dayEdit=null;commit();return}
     const title=$('#df_t').value.trim()||(evk()[dayEdit.k||'evt']||evk().evt)[0],day=$('#df_day').value||ISO(TD),k=(x&&x.ev&&x.ev.k)||dayEdit.k||'evt';
     const lk=($('#df_u').value||'').trim(),u=/^https:\/\//i.test(lk)?lk:'';let y=x;if(!y){y={id:uid(),item:null,date:day,start:st,dur:du,auto:false,done:false,ev:{t:title,k,u}};S.sessions.push(y)}else{y.date=day;y.start=st;y.dur=du;y.ev={t:title,k,u}}
-    const n=reflow(day,y);dayMsg=n?`${n} créneau${n>1?'x':''} d’étude déplacé${n>1?'s':''} pour laisser la place à « ${title} ».`:'';TD=N(day);dayEdit=null;commit();return}
+    const n=reflow(day,y);dayMsg=n?`${n} créneau${n>1?'x':''} d’étude déplacé${n>1?'s':''} pour laisser la place à « ${title} ».`:'';TD=N(day);dayEdit=x?null:{id:y.id,fresh:true};commit();return}
+  if(t.id==='df_ics'&&dayEdit){const x=sess(dayEdit.id);if(!x||!x.ev)return;const p=n=>String(n).padStart(2,'0'),d=x.date.replace(/-/g,''),tm=m=>p(Math.floor(m/60))+p(m%60)+'00',es=v=>String(v).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+    const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Horizon//FR','BEGIN:VEVENT','UID:'+x.id+'@horizon','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+d+'T'+tm(x.start),'DTEND:'+d+'T'+tm(Math.min(x.start+x.dur,1439)),'SUMMARY:'+es(x.ev.t||'Événement'),x.ev.u?'URL:'+x.ev.u:'','DESCRIPTION:'+es((evk()[x.ev.k]||evk().evt)[0]+' · Horizon'),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+es(x.ev.t||'Événement'),'TRIGGER:-PT30M','END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
+    const name=(x.ev.t||'evenement').replace(/[^\w -]+/g,'').trim().slice(0,40)||'evenement';
+    const dlf=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download=name+'.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
+    if(IN_CLAUDE&&dl)dl.save({filename:name+'.ics',data:ics}).catch(dlf);else dlf();return}
   if(t.id==='df_del'&&dayEdit){snap();S.sessions=S.sessions.filter(x=>x.id!==dayEdit.id);dayEdit=null;commit();return}
   if(t.id==='df_done'&&dayEdit){const x=sess(dayEdit.id);if(x){snap();x.done=!x.done;const i=item(x.item);if(i){if(x.done&&!x.counted){i.logged=(i.logged||0)+x.dur;x.counted=true}else if(!x.done&&x.counted){i.logged=Math.max(0,i.logged-x.dur);x.counted=false}}dayEdit=null;commit()}return}
 });
