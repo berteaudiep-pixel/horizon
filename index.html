@@ -1835,7 +1835,7 @@ function ghMsg(){const c=ghCfg();if(!c||!c.t)return TT('Synchro automatique : pa
   if(ghErr)return TT('Synchro automatique : ','Auto sync: ')+ghErr;
   if(!navigator.onLine)return TT('Hors ligne : tes changements partiront au retour d’internet.','Offline: your changes will be sent when you’re back online.');
   return ghLast?TT('Synchro automatique · dernière à ','Auto sync · last at ')+new Date(ghLast).toLocaleTimeString(LANG==='en'?'en-GB':'fr-FR',{hour:'2-digit',minute:'2-digit'})+(new Date(ghLast).toDateString()!==new Date().toDateString()?' ('+new Date(ghLast).toLocaleDateString(LANG==='en'?'en-GB':'fr-FR')+')':''):TT('Synchro automatique activée.','Auto sync on.')}
-function ghShow(){const m=ghNeedJoin?TT('Cet appareil rejoint la synchro : choisis quelles données garder.','This device is joining sync: choose which data to keep.'):ghMsg();const jb=$('#ghJoin');if(jb)jb.innerHTML=ghNeedJoin?`<div class="acts"><button class="primary" id="ghJc">${TT('Utiliser les données déjà synchronisées (recommandé)','Use the data already synced (recommended)')}</button><button id="ghJl">${TT('Remplacer par celles de cet appareil','Replace with this device’s data')}</button></div>`:'';const a=$('#ghStat');if(a)a.textContent=m;const b=$('#syGh');if(b)b.textContent=m;const h=$('#hdSync');if(h){h.classList.toggle('ok',ghOn()&&!ghErr&&!!ghLast);h.title=m}syncUI()}
+function ghShow(){const m=ghNeedJoin?TT('Cet appareil rejoint la synchro : choisis quelles données garder.','This device is joining sync: choose which data to keep.'):ghMsg();const jb=$('#ghJoin');if(jb)jb.innerHTML=ghNeedJoin?`<div class="acts"><button class="primary" id="ghJm">${TT('Fusionner : garder tout (recommandé)','Merge: keep everything (recommended)')}</button><button id="ghJc">${TT('Utiliser seulement les données déjà synchronisées','Use only the data already synced')}</button><button id="ghJl">${TT('Remplacer par celles de cet appareil','Replace with this device’s data')}</button></div>`:'';const a=$('#ghStat');if(a)a.textContent=m;const b=$('#syGh');if(b)b.textContent=m;const h=$('#hdSync');if(h){h.classList.toggle('ok',ghOn()&&!ghErr&&!!ghLast);h.title=m}syncUI()}
 function ghKick(delay){if(!ghOn())return;clearTimeout(ghT);ghT=setTimeout(()=>ghSync(),delay==null?4000:delay)}
 async function ghSync(manual){if(!ghOn())return false;if(!navigator.onLine){ghShow();return false}if(ghBusy){ghAgain=true;return false}ghBusy=true;let ok=false;
   try{for(let attempt=0;attempt<3;attempt++){
@@ -1844,7 +1844,7 @@ async function ghSync(manual){if(!ghOn())return false;if(!navigator.onLine){ghSh
     const RS=rs.data&&rs.data.S?migrate(rs.data.S):null,RT=rt.data&&rt.data.txm||null;
     const L=JSON.parse(JSON.stringify(S)),LT=TXM;let M,MT;
     if(base.S==null&&RS){const j=(ghCfg()||{}).join;if(!j){ghNeedJoin=true;break}
-      if(j==='cloud'){M=RS;MT=RT||LT}else{M=L;MT=LT}}
+      if(j==='cloud'){M=RS;MT=RT||LT}else if(j==='merge'){M=migrate(m3(undefined,L,RS,lNew));MT=RT?m3(undefined,LT,RT,lNew):LT}else{M=L;MT=LT}}
     else{M=RS?migrate(m3(base.S==null?undefined:base.S,L,RS,lNew)):L;MT=RT?m3(base.T==null?undefined:base.T,LT,RT,lNew):LT}
     if(M&&Array.isArray(M.sessions)){const seen=new Set();M.sessions=M.sessions.filter(x=>{if(!x.auto||x.ev||x.done)return true;const k=x.item+'|'+x.date+'|'+x.start;if(seen.has(k))return false;seen.add(k);return true})}
     if(!valid(M))throw new Error('merge');
@@ -1874,7 +1874,7 @@ $('#setv').addEventListener('click',async e=>{const t=e.target;
   if(t.id==='ghGo'){const o=$('#ghO').value.trim(),rp=$('#ghR').value.trim(),tk=$('#ghT').value.trim();if(!o||!rp||!tk){$('#ghStat').textContent=TT('Remplis les trois champs.','Fill in the three fields.');return}
     const old=ghCfg()||{};try{localStorage.setItem(GHK,JSON.stringify({o,r:rp,t:tk,on:true,join:old.o===o&&old.r===rp?old.join:undefined}))}catch(_){}ghErr='';$('#ghStat').textContent=TT('Connexion…','Connecting…');await ghSync(true);renderSet();ghShow();return}
   if(t.id==='ghOff'){try{localStorage.removeItem(GHK);localStorage.removeItem(GHB);localStorage.removeItem(GHBT)}catch(_){}ghErr='';ghLast=null;renderSet();ghShow();return}
-  if(t.id==='ghJc'||t.id==='ghJl'){const c=ghCfg();if(!c)return;c.join=t.id==='ghJc'?'cloud':'local';try{localStorage.setItem(GHK,JSON.stringify(c))}catch(_){}ghNeedJoin=false;$('#ghStat').textContent=TT('Synchronisation…','Syncing…');await ghSync(true);ghShow()}});
+  if(t.id==='ghJc'||t.id==='ghJl'||t.id==='ghJm'){const c=ghCfg();if(!c)return;c.join=t.id==='ghJc'?'cloud':t.id==='ghJm'?'merge':'local';try{localStorage.setItem(GHK,JSON.stringify(c))}catch(_){}ghNeedJoin=false;$('#ghStat').textContent=TT('Synchronisation…','Syncing…');await ghSync(true);ghShow()}});
 
 if(window._t)Object.assign(_t,{ghSync,ghMsg,ghCfg,save,ghNeed:()=>ghNeedJoin,ghJoinOk:()=>{ghNeedJoin=false}});
 }
