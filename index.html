@@ -372,7 +372,7 @@ a.sybig{color:var(--acc);text-decoration:none;font-weight:600}.sybig{width:100%;
   <p class="note" style="margin-top:16px"><b>Passer d’une version à l’autre</b> (Claude ↔ appli hors ligne) : « Sauvegarde complète » crée un fichier avec ton plan, tes cartes <b>et</b> tes opérations ; dans l’autre version, « Restaurer un fichier ».</p>
   <div class="acts"><button class="primary" id="wdSave">Mettre à jour le widget</button></div>
   <p class="note">Widget iPhone / iPad (appli Scriptable) : enregistre le fichier <b>horizon-widget.json</b> dans <b>iCloud Drive › Scriptable</b> et choisis « Remplacer ».</p>
-  <div class="acts"><button class="primary" id="bkSave">Sauvegarde complète (fichier)</button><label class="btnlike" id="bkLab">Restaurer un fichier<input type="file" id="bkFile" accept=".json,application/json" hidden></label></div>
+  <div class="acts"><button class="primary" id="bkSave">Sauvegarde complète (fichier)</button><label class="btnlike" id="bkLab">Restaurer un fichier<input type="file" id="bkFile" hidden></label></div>
   <p class="note" style="margin-top:16px">Plan seul : copie ce texte, ou colle un plan sauvegardé puis « Importer ».</p>
   <textarea id="iotext" spellcheck="false"></textarea>
   <div class="acts"><button id="copy">Copier</button><button id="pasteimp" class="primary">Coller et importer</button><button id="imp">Importer</button><button id="reset" class="danger">Revenir au plan de départ</button></div>
@@ -871,7 +871,7 @@ for(const o of document.querySelectorAll('.ov'))o.addEventListener('click',e=>{i
 $('#io').onclick=()=>{$('#iotext').value=JSON.stringify(S,null,1);$('#iomsg').textContent='';$('#ovIO').classList.add('open')};
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#iotext').value);$('#iomsg').textContent='Copié.'}catch(_){$('#iotext').select();$('#iomsg').textContent='Sélectionné : copie-le à la main.'}};
 $('#pasteimp').onclick=async()=>{try{$('#iotext').value=await navigator.clipboard.readText();$('#imp').click()}catch(_){$('#iomsg').textContent='Colle le texte à la main dans la zone, puis « Importer ».'}};
-$('#imp').onclick=()=>{try{const o=JSON.parse($('#iotext').value);if(!valid(o))throw 0;snap();S=migrate(o);sel=null;selCat=null;commit();$('#iomsg').textContent='Importé.'}catch(_){$('#iomsg').textContent='Texte non valide : rien n’a changé.'}};
+$('#imp').onclick=()=>{try{const o=JSON.parse($('#iotext').value.replace(/^\uFEFF/,'').trim());if(o&&o.horizonAdd){addImport(o);return}if(!valid(o))throw 0;snap();S=migrate(o);sel=null;selCat=null;commit();$('#iomsg').textContent='Importé.'}catch(_){$('#iomsg').textContent='Texte non valide : rien n’a changé.'}};
 $('#reset').onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer : tout remplacer';return}snap();S=migrate(clone(DEF));sel=null;selCat=null;commit();$('#ovIO').classList.remove('open');b.dataset.ok='';b.textContent='Revenir au plan de départ'};
 $('#offl').onclick=()=>offline();
 const IN_CLAUDE=typeof window.claude!=='undefined';
@@ -965,11 +965,15 @@ $('#bkSave').onclick=async()=>{const data=JSON.stringify({horizon:1,at:new Date(
   const f=new File([data],name,{type:'application/json'});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});$('#iomsg').textContent='Fichier prêt : choisis « Enregistrer dans Fichiers ».';return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);$('#iomsg').textContent='Fichier téléchargé.'};
-$('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());
-  if(o&&o.horizonAdd){snap();S.sessions=S.sessions||[];const have=new Set(S.sessions.map(z=>z.id));let n=0;for(const ev of o.sessions||[])if(ev&&ev.id&&!have.has(ev.id)){S.sessions.push(ev);n++}
+function addImport(o){snap();S.sessions=S.sessions||[];const have=new Set(S.sessions.map(z=>z.id));let n=0;for(const ev of o.sessions||[])if(ev&&ev.id&&!have.has(ev.id)){S.sessions.push(ev);n++}
     for(const id in (o.notes||{})){const i=item(id);if(i&&!(i.notes||'').includes(o.notes[id].slice(0,30)))i.notes=(i.notes?i.notes+'\n':'')+o.notes[id]}
     for(const u of o.items||[]){const i=item(u.id);if(i)Object.assign(i,u)}S.travelV=1;S.planned=[];autoPlan(mon(TODAY),false);commit();
-    const m=TT(`Ajouté : ${n} événement(s). Rien d’autre n’a changé.`,`Added: ${n} event(s). Nothing else changed.`);$('#iomsg').textContent=m;if($('#syMsg'))$('#syMsg').textContent=m;return}const st=o&&o.horizon?o.S:o;if(!valid(st))throw 0;snap();S=migrate(st);sel=null;selCat=null;
+    const m=TT(`Ajouté : ${n} événement(s). Rien d’autre n’a changé.`,`Added: ${n} event(s). Nothing else changed.`);$('#iomsg').textContent=m;if($('#syMsg'))$('#syMsg').textContent=m;}
+$('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let raw='';try{raw=(await f.text()).replace(/^\uFEFF/,'').trim()}catch(_){}
+  const bad=m=>{$('#iomsg').textContent=m;if($('#syMsg'))$('#syMsg').textContent=m};
+  if(!raw.startsWith('{')){bad(TT(`« ${f.name} » n’est pas un fichier Horizon (il doit commencer par {). Rien n’a changé.`,`“${f.name}” is not a Horizon file. Nothing changed.`));return}
+  try{const o=JSON.parse(raw);
+  if(o&&o.horizonAdd){addImport(o);return}const st=o&&o.horizon?o.S:o;if(!valid(st))throw 0;snap();S=migrate(st);sel=null;selCat=null;
   if(o.txm&&typeof o.txm==='object'){TXM=o.txm;TX=Object.values(TXM).flat();revMax();try{localStorage.setItem('g27tx',JSON.stringify(TXM))}catch(_){}
     if(DB){for(const m of Object.keys(TXM).sort()){try{await DB.doc('tx/'+m).set({rows:JSON.stringify(TXM[m]),at:Date.now()})}catch(_){}}try{await DB.doc('tx/index').set({months:Object.keys(TXM).sort(),at:Date.now()})}catch(_){}}}
   sySet('in');syncUI();if($('#syMsg'))$('#syMsg').textContent=TT('Données récupérées.','Data imported.');commit();$('#iomsg').textContent='Restauré'+(o.at?' (sauvegarde du '+fmt(o.at.slice(0,10))+')':'')+'.';sySet('in');syncUI()}catch(_){$('#iomsg').textContent='Fichier non valide : rien n’a changé.'}if($('#syMsg'))$('#syMsg').textContent=$('#iomsg').textContent;window._syPending=false};
