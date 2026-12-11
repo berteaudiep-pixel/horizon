@@ -974,10 +974,10 @@ $('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   const bad=m=>{$('#iomsg').textContent=m;if($('#syMsg'))$('#syMsg').textContent=m};
   if(!raw.startsWith('{')){bad(TT(`« ${f.name} » n’est pas un fichier Horizon (il doit commencer par {). Rien n’a changé.`,`“${f.name}” is not a Horizon file. Nothing changed.`));return}
   try{const o=JSON.parse(raw);
-  if(o&&o.horizonAdd){addImport(o);return}const st=o&&o.horizon?o.S:o;if(!valid(st))throw 0;snap();S=migrate(st);sel=null;selCat=null;
+  if(o&&o.horizonAdd){addImport(o);return}const st=o&&o.horizon?o.S:o;if(!valid(st))throw 0;snap();{const R=migrate(st),lNew=(+localStorage.getItem('g27mt')||0)>(o.at?Date.parse(o.at):0),M=m3(undefined,JSON.parse(JSON.stringify(S)),R,lNew);S=valid(M)?migrate(M):R}sel=null;selCat=null;
   if(o.txm&&typeof o.txm==='object'){TXM=o.txm;TX=Object.values(TXM).flat();revMax();try{localStorage.setItem('g27tx',JSON.stringify(TXM))}catch(_){}
     if(DB){for(const m of Object.keys(TXM).sort()){try{await DB.doc('tx/'+m).set({rows:JSON.stringify(TXM[m]),at:Date.now()})}catch(_){}}try{await DB.doc('tx/index').set({months:Object.keys(TXM).sort(),at:Date.now()})}catch(_){}}}
-  sySet('in');syncUI();if($('#syMsg'))$('#syMsg').textContent=TT('Données récupérées.','Data imported.');commit();$('#iomsg').textContent='Restauré'+(o.at?' (sauvegarde du '+fmt(o.at.slice(0,10))+')':'')+'.';sySet('in');syncUI()}catch(_){$('#iomsg').textContent='Fichier non valide : rien n’a changé.'}if($('#syMsg'))$('#syMsg').textContent=$('#iomsg').textContent;window._syPending=false};
+  sySet('in');syncUI();if($('#syMsg'))$('#syMsg').textContent=TT('Données récupérées.','Data imported.');commit();$('#iomsg').textContent=TT('Fusionné : tes données de cet appareil sont gardées, celles du fichier ajoutées','Merged: this device’s data is kept, the file’s data added')+(o.at?' ('+fmt(o.at.slice(0,10))+')':'')+'.';sySet('in');syncUI()}catch(_){$('#iomsg').textContent='Fichier non valide : rien n’a changé.'}if($('#syMsg'))$('#syMsg').textContent=$('#iomsg').textContent;window._syPending=false};
 $('#ics').onclick=async()=>{
   const st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',f=s=>s.replace(/-/g,''),tx=s=>String(s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
   let ics='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Horizon//FR\r\nCALSCALE:GREGORIAN\r\n';
