@@ -943,6 +943,9 @@ function widgetData(){const out={v:1,at:new Date().toISOString(),lang:LANG,days:
     out.cards={total:C.length,rev:C.filter(c=>c.rev).length,boxes:[1,2,3,4,5].map(b=>C.filter(c=>(c.box||1)===b).length),today:ql.length,ok:ql.filter(q=>q.ok).length}}catch(_){}
   try{out.goals=S.items.filter(i=>i.cat!=='jal'&&!i.done&&!kids(i.id).length&&+i.hpw>0&&N(i.start)<=TODAY+7&&N(i.end)>=TODAY).map(i=>({n:i.name,c:i.color||(cat(i.cat)||{}).color||'#c9727b',p:Math.max(0,Math.round(100*(TODAY-N(i.start)+1)/(N(i.end)-N(i.start)+1))),h:+i.hpw,end:i.end})).sort((a,b)=>a.end<b.end?-1:1).slice(0,8)}catch(_){}
   try{out.miles=S.items.filter(i=>i.cat==='jal'&&N(i.start)>=TODAY).sort((a,b)=>a.start<b.start?-1:1).slice(0,6).map(i=>({n:i.name,d:i.start,e:i.end}))}catch(_){}
+  try{const lo=ISO(TODAY-31),hi=ISO(TODAY+400),ov=i=>i.end>=lo&&i.start<=hi;
+    out.plan={today:ISO(TODAY),cats:S.cats.filter(c=>c.id!=='jal').map(c=>({n:c.name,c:c.color||'#c9727b',segs:S.items.filter(i=>i.cat===c.id&&!i.parent&&!i.done&&ov(i)).sort((a,b)=>a.start<b.start?-1:1).map(i=>[i.start,i.end,i.name])})).filter(c=>c.segs.length),
+      trips:S.items.filter(i=>i.cat==='jal'&&!i.parent&&!i.done&&ov(i)).sort((a,b)=>a.start<b.start?-1:1).map(i=>[i.start,i.end,i.name])}}catch(_){}
   return out}
 async function saveFile(name,data,type){if(IN_CLAUDE&&dl){try{await dl.save({filename:name,data});return 'saved'}catch(_){}}
   const f=new File([data],name,{type});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return 'shared'}}catch(e){if(e&&e.name==='AbortError')return 'abort'}
