@@ -937,7 +937,12 @@ function widgetData(){const out={v:1,at:new Date().toISOString(),lang:LANG,days:
   out.dl.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);out.dl=out.dl.slice(0,8);
   try{const m=ISO(TODAY).slice(0,7),P=(pivot()[m])||{},B=bud(),cats=expCats('exp');let spent=0,budget=0;const top=[];
     for(const c of cats){const v=Math.max(0,-(P[c]||0)),b=+B[c]||0;spent+=v;budget+=b;if(v>0)top.push({n:c,s:Math.round(v),b:Math.round(b)})}
-    top.sort((a,b)=>b.s-a.s);out.money={m,spent:Math.round(spent),budget:Math.round(budget),top:top.slice(0,3)}}catch(_){}
+    const all=cats.map(c=>({n:c,s:Math.round(Math.max(0,-(P[c]||0))),b:Math.round(+B[c]||0)})).filter(x=>x.s||x.b).sort((a,b)=>b.s-a.s);
+    top.sort((a,b)=>b.s-a.s);out.money={m,spent:Math.round(spent),budget:Math.round(budget),top:top.slice(0,3),cats:all.slice(0,8)}}catch(_){}
+  try{const C=S.cards||[],td=ISO(TODAY),ql=(S.quizLog||[]).filter(q=>ISO(Math.floor((q.at-new Date(q.at).getTimezoneOffset()*6e4)/864e5))===td);
+    out.cards={total:C.length,rev:C.filter(c=>c.rev).length,boxes:[1,2,3,4,5].map(b=>C.filter(c=>(c.box||1)===b).length),today:ql.length,ok:ql.filter(q=>q.ok).length}}catch(_){}
+  try{out.goals=S.items.filter(i=>i.cat!=='jal'&&!i.done&&!kids(i.id).length&&+i.hpw>0&&N(i.start)<=TODAY+7&&N(i.end)>=TODAY).map(i=>({n:i.name,c:i.color||(cat(i.cat)||{}).color||'#c9727b',p:Math.max(0,Math.round(100*(TODAY-N(i.start)+1)/(N(i.end)-N(i.start)+1))),h:+i.hpw,end:i.end})).sort((a,b)=>a.end<b.end?-1:1).slice(0,8)}catch(_){}
+  try{out.miles=S.items.filter(i=>i.cat==='jal'&&N(i.start)>=TODAY).sort((a,b)=>a.start<b.start?-1:1).slice(0,6).map(i=>({n:i.name,d:i.start,e:i.end}))}catch(_){}
   return out}
 async function saveFile(name,data,type){if(IN_CLAUDE&&dl){try{await dl.save({filename:name,data});return 'saved'}catch(_){}}
   const f=new File([data],name,{type});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return 'shared'}}catch(e){if(e&&e.name==='AbortError')return 'abort'}
