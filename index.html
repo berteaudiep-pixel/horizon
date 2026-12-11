@@ -852,7 +852,7 @@ function addItem(cid){
   const lastIx=S.items.map(x=>x.cat).lastIndexOf(cid);S.items.splice(lastIx<0?S.items.length:lastIx+1,0,n);
   sel=n.id;selCat=null;commit();setTimeout(()=>{const f=$('#fn');f&&f.select()},0);
 }
-$('#addItem').onclick=()=>addItem(sel&&item(sel)?item(sel).cat:null);
+$('#addItem').onclick=()=>{if(view!=='gantt')setView('gantt');addItem(sel&&item(sel)?item(sel).cat:null)};
 $('#addCat').onclick=()=>{snap();const c={id:uid(),name:'Nouvelle catégorie',color:PAL[(S.cats.length*5)%60]};S.cats.push(c);selCat=c.id;sel=null;commit();setTimeout(()=>{const f=$('#cn');f&&f.select()},0)};
 $('#undo').onclick=()=>{if(!undoS.length)return;redoS.push(JSON.stringify(S));S=JSON.parse(undoS.pop());commit()};
 $('#redo').onclick=()=>{if(!redoS.length)return;undoS.push(JSON.stringify(S));S=JSON.parse(redoS.pop());commit()};
@@ -1115,7 +1115,7 @@ function renderWeek(){
   }
   h+=`</div></div>`;
   const act=leafActive(WS,WS+6);
-  h+=`<div class="wsum"><table><tbody>${act.map(i=>{const pl=wsS.filter(x=>x.item===i.id).reduce((a,x)=>a+x.dur,0),days=Math.min(7,N(i.end)-Math.max(N(i.start),WS)+1,WS+7-Math.max(N(i.start),WS)),tg=Math.round(+i.hpw*60*Math.min(1,days/7)/SN)*SN;return`<tr><td><span class="dot" style="display:inline-block;vertical-align:middle;margin-right:6px;background:${esc(colorOf(i))}"></span>${esc(i.name)}</td><td class="n${pl<tg-14?' short':''}">${hm(pl)} / ${hm(tg)}</td></tr>`}).join('')||'<tr><td>Aucun objectif actif cette semaine.</td></tr>'}</tbody></table>
+  h+=`<div class="wsum"><table><tbody>${act.map(i=>{const pl=wsS.filter(x=>x.item===i.id).reduce((a,x)=>a+x.dur,0),days=Math.min(7,N(i.end)-Math.max(N(i.start),WS)+1,WS+7-Math.max(N(i.start),WS)),tg=Math.round(+i.hpw*60*Math.min(1,days/7)/SN)*SN;return`<tr data-wgo="${esc(i.id)}" style="cursor:pointer"><td><span class="dot" style="display:inline-block;vertical-align:middle;margin-right:6px;background:${esc(colorOf(i))}"></span>${esc(i.name)} <span class="note">›</span></td><td class="n${pl<tg-14?' short':''}">${hm(pl)} / ${hm(tg)}</td></tr>`}).join('')||'<tr><td>Aucun objectif actif cette semaine.</td></tr>'}</tbody></table>
   <p class="note">Planifié / objectif h/sem. Touche une case vide pour ajouter un créneau, glisse un bloc vers un autre jour ou une autre heure, étire son bord bas pour l’allonger.</p></div>`;
   const keep=$('#wscroll')?$('#wscroll').scrollTop:null;
   W.innerHTML=h;
@@ -1136,7 +1136,7 @@ function setView(v){view=v;try{localStorage.setItem('g27view',v)}catch(_){}
 const lastOf={plan:'gantt',money:'exp'};
 for(const t of document.querySelectorAll('#nav .tb'))t.onclick=()=>{const k=t.dataset.tab;setView(k==='plan'?(view==='week'?'week':lastOf.plan):k==='money'?(['pf','bud','exp'].includes(view)?view:lastOf.money):k)};
 $('#vG').onclick=()=>{lastOf.plan='gantt';setView('gantt')};$('#vW').onclick=()=>{lastOf.plan='week';setView('week')};$('#vB').onclick=()=>{lastOf.money='bud';setView('bud')};$('#vE').onclick=()=>{lastOf.money='exp';setView('exp')};$('#vF').onclick=()=>{lastOf.money='pf';setView('pf')};
-$('#week').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+$('#week').addEventListener('click',e=>{const g=e.target.closest('[data-wgo]');if(g&&item(g.dataset.wgo)){const id=g.dataset.wgo;setView('gantt');sel=id;selCat=null;rv();return}const b=e.target.closest('button');if(!b)return;
   if(b.id==='wprev'){WS-=7;selSess=null;renderWeek()}if(b.id==='wnext'){WS+=7;selSess=null;renderWeek()}if(b.id==='wnow'){WS=mon(TODAY);renderWeek()}
   if(b.id==='wauto'){autoPlan(WS,true);selSess=null;renderWeek();save()}
   if(b.id==='wclear'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer : vider';return}snap();S.sessions=S.sessions.filter(x=>x.ev||!(N(x.date)>=WS&&N(x.date)<WS+7));selSess=null;renderWeek();save()}});
