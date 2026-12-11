@@ -1868,7 +1868,10 @@ async function ghSync(manual){if(!ghOn())return false;if(!navigator.onLine){ghSh
     ghSetBase(M,EQ(MT,base.T)?null:MT);ghLastJ=JSON.stringify(S);ghLast=Date.now();try{localStorage.setItem('g27ghAt',ghLast)}catch(_){}ghErr='';ok=true;break}
     if(!ok&&!ghNeedJoin)ghErr=TT('conflit répété, réessaie.','repeated conflict, try again.')}
   catch(e){const m=String(e&&e.message||e);ghErr=/ 401| 403/.test(m)?TT('clé refusée (vérifie la clé et ses droits « Contents »).','key refused (check the key and its “Contents” permission).'):/ 404/.test(m)?TT('dépôt introuvable (vérifie le nom).','repository not found (check the name).'):/Failed to fetch|NetworkError|Load failed/i.test(m)?(IN_CLAUDE?TT('GitHub n’est pas joignable depuis Claude ici.','GitHub can’t be reached from Claude here.'):TT('pas de connexion.','no connection.')):TT('erreur ','error ')+m}
-  ghBusy=false;ghShow();if(ghAgain){ghAgain=false;ghKick(1000)}return ok}
+  ghBusy=false;ghShow();if(ok)ghWidget();if(ghAgain){ghAgain=false;ghKick(1000)}return ok}
+// widget.json dans le dépôt privé : le widget Scriptable le lit tout seul
+async function ghWidget(){try{const d=widgetData(),k=JSON.stringify(Object.assign({},d,{at:0})),lk=localStorage.getItem('g27wdK'),lt=+localStorage.getItem('g27wdT')||0;
+  if(k===lk&&Date.now()-lt<6*36e5)return;const r=await ghGet('widget.json');if(await ghPut('widget.json',d,r.sha)==='ok'){localStorage.setItem('g27wdK',k);localStorage.setItem('g27wdT',String(Date.now()))}}catch(_){}}
 async function flushNow(){clearTimeout(saveT);await flush()}
 addEventListener('online',()=>ghKick(500));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ghOn()&&(!ghLast||Date.now()-ghLast>20000))ghKick(300)});
