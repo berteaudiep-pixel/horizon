@@ -9,7 +9,7 @@ module.exports = async function () {
 //   compte           → compte à rebours (voyages, France, Safran)
 //   revision         → cartes de révision
 //   voyage           → vols et programme du jour en voyage
-//   todo             → rendez-vous du jour + à faire (Horizon + Rappels iOS) + budget
+//   todo             → rendez-vous du jour + à faire (to-do Horizon, créneaux, Rappels iOS) + budget
 //   planning         → grandes étapes sur 4 mois (mini-Gantt, idéal en grand)
 //   annee            → grandes étapes sur 12 mois
 // Se met à jour tout seul : lit widget.json dans ton dépôt GitHub privé (écrit par Horizon à chaque synchro).
@@ -368,7 +368,8 @@ async function modeTodo() {
   const all = data.days[today] || [];
   const rdv = all.filter((x) => x.ev);
   const rem = await remindersToday();
-  const todo = all.filter((x) => !x.ev).concat(rem);
+  const ht = (data.todos || []).filter((x) => !x.d || x.d <= today).map((x) => ({ n: x.n, t: x.t || "", late: !!x.d && x.d < today, ok: false }));
+  const todo = ht.filter((x) => x.late).concat(ht.filter((x) => !x.late && x.t), all.filter((x) => !x.ev), ht.filter((x) => !x.late && !x.t), rem);
   const left = todo.filter((x) => !x.ok).length;
   header(T("Aujourd’hui", "Today"), fmtDay(today));
   const sm = fam === "small", md = fam === "medium", xl = fam === "extraLarge";
@@ -406,7 +407,7 @@ async function modeTodo() {
   for (let k = 1; k <= 6; k++) { const d = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + k)); for (const x of (data.days[d] || [])) if (x.ev) nxt.push(Object.assign({ day: d }, x)); }
   if (nxt.length) {
     w.addSpacer(10); section(w, T("Prochains rendez-vous", "Coming up"), "");
-    for (const x of nxt.slice(0, xl ? 4 : 5)) {
+    for (const x of nxt.slice(0, xl ? 4 : (todo.length > 3 ? 3 : 5))) {
       const r = w.addStack(); r.centerAlignContent(); r.spacing = 6; dot(r, x.c, 6);
       txt(r, (daysBetween(today, x.day) === 1 ? T("demain", "tmrw") : fmtDay(x.day)) + " " + x.t, 11, C.mute, true);
       txt(r, x.n.split(" · ")[0], 11, C.ink, false); w.addSpacer(3);

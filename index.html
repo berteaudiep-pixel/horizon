@@ -32,6 +32,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .danger{color:var(--red);border-color:var(--red);background:transparent}
 .note{font-size:12px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.todoc .toadd{display:flex;gap:8px;margin:4px 0 8px}.todoc .toadd #toN{flex:1 1 auto;min-width:0}.todoc .toadd #toD{flex:0 0 auto;width:140px}.tdg{font-size:12px;font-weight:700;color:var(--acc);margin:10px 0 0}.tdg.lt{color:var(--red)}.tdo .tck{width:26px;height:26px;border-radius:50%;padding:0;flex:0 0 auto}.tdo .nm2{flex:1;cursor:pointer}.tdo.ed{flex-wrap:wrap}.tdo.ed #toE{flex:1 1 100%}.lnkb{background:none;border:0;color:var(--acc);padding:8px 0;font:inherit;font-size:13px;cursor:pointer;display:block}
 </style>
 </head>
 <body>
@@ -598,7 +599,7 @@ w1:['https://www.ameli.fr','2027-01-11','Déclarer ton médecin traitant'],
 w4:['https://www.toastmasters.org/find-a-club','2027-08-25','Visiter un club en août (séance d’essai gratuite)']};
 function migrate(o){
   if(!o||!Array.isArray(o.items)||!Array.isArray(o.cats))return clone(DEF);
-  const fix=x=>{if(!x.shift2V&&x.items&&TODAY<=N('2026-12-13')){x.shift2V=1;const r1=x.items.find(i=>i.id==='r1');
+  const fix=x=>{if(!Array.isArray(x.todos))x.todos=[];if(!x.shift2V&&x.items&&TODAY<=N('2026-12-13')){x.shift2V=1;const r1=x.items.find(i=>i.id==='r1');
     // décalage du plan de 2 jours, reprise le samedi 12 déc. au matin (jalons et voyages inchangés)
     if(r1&&r1.start==='2026-12-09'){const S12=N('2026-12-12');for(const i of x.items){if(i.cat==='jal'||i.done)continue;let s=N(i.start)+2,e=N(i.end)+2;if(s<S12)s=S12;if(e<s)e=s;i.start=ISO(s);i.end=ISO(e)}
       x.sessions=(x.sessions||[]).filter(z=>!z.auto||z.done||N(z.date)<TODAY);x.planned=[]}}
@@ -942,6 +943,7 @@ function widgetData(){const out={v:1,at:new Date().toISOString(),lang:LANG,days:
   try{const C=S.cards||[],td=ISO(TODAY),ql=(S.quizLog||[]).filter(q=>ISO(Math.floor((q.at-new Date(q.at).getTimezoneOffset()*6e4)/864e5))===td);
     out.cards={total:C.length,rev:C.filter(c=>c.rev).length,boxes:[1,2,3,4,5].map(b=>C.filter(c=>(c.box||1)===b).length),today:ql.length,ok:ql.filter(q=>q.ok).length}}catch(_){}
   try{out.goals=S.items.filter(i=>i.cat!=='jal'&&!i.done&&!kids(i.id).length&&+i.hpw>0&&N(i.start)<=TODAY+7&&N(i.end)>=TODAY).map(i=>({n:i.name,c:i.color||(cat(i.cat)||{}).color||'#c9727b',p:Math.max(0,Math.round(100*(TODAY-N(i.start)+1)/(N(i.end)-N(i.start)+1))),h:+i.hpw,end:i.end})).sort((a,b)=>a.end<b.end?-1:1).slice(0,8)}catch(_){}
+  try{out.todos=(S.todos||[]).filter(x=>!x.done&&(!x.d||x.d<=ISO(TODAY+13))).sort((a,b)=>(b.p?1:0)-(a.p?1:0)||(a.d||'9').localeCompare(b.d||'9')).slice(0,30).map(x=>({n:(x.p?'★ ':'')+x.t,d:x.d||'',t:x.tm||''}))}catch(_){}
   try{out.miles=S.items.filter(i=>i.cat==='jal'&&N(i.start)>=TODAY).sort((a,b)=>a.start<b.start?-1:1).slice(0,6).map(i=>({n:i.name,d:i.start,e:i.end}))}catch(_){}
   try{const lo=ISO(TODAY-31),hi=ISO(TODAY+400),ov=i=>i.end>=lo&&i.start<=hi;
     out.plan={today:ISO(TODAY),cats:S.cats.filter(c=>c.id!=='jal').map(c=>({n:c.name,c:c.color||'#c9727b',segs:S.items.filter(i=>i.cat===c.id&&!i.parent&&!i.done&&ov(i)).sort((a,b)=>a.start<b.start?-1:1).map(i=>[i.start,i.end,i.name])})).filter(c=>c.segs.length),
@@ -1204,7 +1206,7 @@ function renderToday(){
   <div class="ring" style="--p:${wp?Math.round(wd/wp*100):0}"><span>${wp?Math.round(wd/wp*100):0} %</span></div></div>`;
   if(run)h+=`<div class="card run"><div><b>⏱ ${esc(run.name)}</b><span class="note">Chrono en cours · ${hm(realMin(run))}</span></div><button class="primary" id="tdStop">■ Arrêter</button></div>`;
   h+=dayAgenda();
-  h+=`<div class="grid2"><section class="card"><h3>Créneaux du jour</h3>${ts.length?ts.map(x=>{const i=item(x.item);if(!i)return'';return`<div class="li"><span class="tm">${hhmm(x.start)}</span><span class="dot" style="background:${esc(colorOf(i))}"></span><span class="nm2${x.done?' dn':''}">${esc(i.name)}<small>${x.dur} min</small></span>${(()=>{const L=resOf(i);return L.length?`<button class="mini lnk" data-resov="${esc(i.id)}" title="Cours & ressources" aria-label="Cours & ressources">${svgI('book')}</button>`:''})()}<button class="mini" data-tgo="${esc(i.id)}" aria-label="Démarrer le chrono">▶</button><button class="mini${x.done?' on':''}" data-tdone="${esc(x.id)}" aria-label="Créneau fait">✓</button></div>`}).join(''):`<p class="note">Rien de prévu. Ouvre Planning → Semaine pour placer des créneaux.</p>`}</section>
+  h+=`<div class="grid2">${todoCard()}<section class="card"><h3>Créneaux du jour</h3>${ts.length?ts.map(x=>{const i=item(x.item);if(!i)return'';return`<div class="li"><span class="tm">${hhmm(x.start)}</span><span class="dot" style="background:${esc(colorOf(i))}"></span><span class="nm2${x.done?' dn':''}">${esc(i.name)}<small>${x.dur} min</small></span>${(()=>{const L=resOf(i);return L.length?`<button class="mini lnk" data-resov="${esc(i.id)}" title="Cours & ressources" aria-label="Cours & ressources">${svgI('book')}</button>`:''})()}<button class="mini" data-tgo="${esc(i.id)}" aria-label="Démarrer le chrono">▶</button><button class="mini${x.done?' on':''}" data-tdone="${esc(x.id)}" aria-label="Créneau fait">✓</button></div>`}).join(''):`<p class="note">Rien de prévu. Ouvre Planning → Semaine pour placer des créneaux.</p>`}</section>
   <section class="card"><h3>Inscriptions à faire <span class="note">· 45 prochains jours</span></h3>${regs.length?regs.map(i=>`<div class="li"><span class="dot" style="background:${esc(colorOf(i))}"></span><span class="nm2">${esc(i.name)}<small class="${N(i.regBy)<TODAY?'late':''}">avant le ${fmt(i.regBy)} · ${esc(i.regNote)}</small></span>${/^https:\/\//.test(i.link)?`<a class="mini btnlink" href="${esc(i.link)}" target="_blank" rel="noopener">S’inscrire ↗</a>`:''}<button class="mini" data-treg="${esc(i.id)}">Inscrite ✓</button></div>`).join(''):'<p class="note">Aucune inscription urgente.</p>'}</section>
   <section class="card"><h3>Échéances · 7 jours</h3>${due.length?due.map(([i,w])=>`<div class="li"><span class="dot" style="background:${esc(colorOf(i))}"></span><span class="nm2">${esc(i.name)}<small>${esc(w)}</small></span></div>`).join(''):'<p class="note">Rien cette semaine.</p>'}</section>
   ${(()=>{const iso=ISO(TODAY),rows=allRows().filter(r=>r[0]===iso&&subOf(r)!=='Transfert C-C'),out=rows.filter(r=>r[3]<0),tot=-out.reduce((a,r)=>a+r[3],0),P=pivot(),pm=P[iso.slice(0,7)]||{},B=bud(),vc=SEC[0][2],spent=-vc.reduce((a,x)=>a+(pm[x]||0),0),bt=vc.reduce((a,x)=>a+(B[x]||0),0);
@@ -1225,6 +1227,34 @@ $('#todayv').addEventListener('click',e=>{const t=e.target;
   const g=t.closest('[data-tgo]');if(g){snap();for(const y of S.items)stopTimer(y);item(g.dataset.tgo).running=Date.now();commit()}
   const dn=t.closest('[data-tdone]');if(dn){const x=sess(dn.dataset.tdone);if(x){snap();x.done=!x.done;const i=item(x.item);if(i){if(x.done&&!x.counted){i.logged=(i.logged||0)+x.dur;x.counted=true}else if(!x.done&&x.counted){i.logged=Math.max(0,i.logged-x.dur);x.counted=false}}commit()}}
   const rg=t.closest('[data-treg]');if(rg){snap();item(rg.dataset.treg).registered=true;commit()}
+});
+// ---------- to-do list ----------
+let TDO={edit:null,later:false,done:false};
+function todoRow(x){const iso=ISO(TODAY),late=x.d&&x.d<iso&&!x.done;
+  if(TDO.edit===x.id)return`<div class="li tdo ed"><input id="toE" value="${esc(x.t)}" aria-label="${TT('Tâche','Task')}"><input id="toED" type="date" value="${esc(x.d||'')}" aria-label="Date"><input id="toET" type="time" value="${esc(x.tm||'')}" aria-label="${TT('Heure','Time')}"><button class="mini primary" data-tos="${esc(x.id)}">OK</button><button class="mini" data-tox="${esc(x.id)}" aria-label="${TT('Supprimer','Delete')}">🗑</button></div>`;
+  return`<div class="li tdo"><button class="mini tck${x.done?' on':''}" data-tot="${esc(x.id)}" aria-label="${TT('Fait','Done')}">${x.done?'✓':''}</button><span class="nm2${x.done?' dn':''}" data-toe="${esc(x.id)}">${x.p?'★ ':''}${esc(x.t)}${x.d||x.tm?`<small class="${late?'late':''}">${x.d?(x.d===iso?TT('aujourd’hui','today'):x.d===ISO(TODAY+1)?TT('demain','tomorrow'):fmt(x.d)):''}${x.tm?' · '+esc(x.tm):''}</small>`:''}</span><button class="mini${x.p?' on':''}" data-top="${esc(x.id)}" aria-label="${TT('Important','Important')}">★</button></div>`}
+function todoCard(){const T0=S.todos||[],iso=ISO(TODAY),wk=ISO(TODAY+7),srt=(a,b)=>(b.p?1:0)-(a.p?1:0)||(a.d||'9').localeCompare(b.d||'9')||(a.tm||'99').localeCompare(b.tm||'99');
+  const open=T0.filter(x=>!x.done),late=open.filter(x=>x.d&&x.d<iso).sort(srt),tod=open.filter(x=>x.d===iso).sort(srt),nod=open.filter(x=>!x.d).sort(srt),soon=open.filter(x=>x.d>iso&&x.d<=wk).sort(srt),later=open.filter(x=>x.d>wk).sort(srt),
+    done=T0.filter(x=>x.done&&(x.dAt||0)>Date.now()-3*864e5).sort((a,b)=>(b.dAt||0)-(a.dAt||0));
+  const grp=(t,L,cls)=>L.length?`<div class="tdg${cls?' '+cls:''}">${t} <span class="note">${L.length}</span></div>${L.map(todoRow).join('')}`:'';
+  return`<section class="card todoc"><h3>${TT('À faire','To-do')} <span class="note">· ${open.length} ${TT('en cours','open')}</span></h3>
+  <div class="toadd"><input id="toN" placeholder="${TT('Nouvelle tâche…','New task…')}" enterkeyhint="done" autocomplete="off"><input id="toD" type="date" value="${iso}" aria-label="Date"><button class="primary" id="toA">+</button></div>
+  ${grp(TT('En retard','Overdue'),late,'lt')}${grp(TT('Aujourd’hui','Today'),tod)}${grp(TT('Sans date','No date'),nod)}${grp(TT('7 prochains jours','Next 7 days'),soon)}
+  ${later.length?`<button class="lnkb" id="toL">${TO_L(later.length)}</button>${TDO.later?later.map(todoRow).join(''):''}`:''}
+  ${done.length?`<button class="lnkb" id="toF">${TDO.done?TT('Masquer','Hide'):TT('Voir','Show')} ${TT('les tâches faites','done tasks')} (${done.length})</button>${TDO.done?done.map(todoRow).join(''):''}`:''}
+  ${!open.length&&!done.length?`<p class="note">${TT('Rien à faire. Ajoute une tâche ci-dessus.','Nothing to do. Add a task above.')}</p>`:''}</section>`}
+const TO_L=n=>(TDO.later?TT('Masquer','Hide'):TT('Voir','Show'))+' '+TT('plus tard','later')+' ('+n+')';
+function todoAdd(){const n=$('#toN'),t=n&&n.value.trim();if(!t)return n&&n.focus();snap();(S.todos=S.todos||[]).push({id:uid(),t,d:$('#toD').value||'',tm:'',done:false,dAt:0,p:0,at:Date.now()});commit();setTimeout(()=>{const m=$('#toN');m&&m.focus()},50)}
+$('#todayv').addEventListener('keydown',e=>{if(e.target.id==='toN'&&e.key==='Enter'){e.preventDefault();todoAdd()}if(e.target.id==='toE'&&e.key==='Enter'){e.preventDefault();const b=document.querySelector('[data-tos]');b&&b.click()}});
+$('#todayv').addEventListener('click',e=>{const t=e.target,f=a=>{const el=t.closest('['+a+']');return el&&(S.todos||[]).find(x=>x.id===el.getAttribute(a))};let x;
+  if(t.id==='toA'){todoAdd();return}
+  if(t.id==='toL'){TDO.later=!TDO.later;rv();return}
+  if(t.id==='toF'){TDO.done=!TDO.done;rv();return}
+  if((x=f('data-tot'))){snap();x.done=!x.done;x.dAt=x.done?Date.now():0;commit();return}
+  if((x=f('data-top'))){snap();x.p=x.p?0:1;commit();return}
+  if((x=f('data-toe'))){TDO.edit=x.id;rv();setTimeout(()=>{const i=$('#toE');i&&i.focus()},50);return}
+  if((x=f('data-tos'))){const v=$('#toE').value.trim();snap();if(v)x.t=v;x.d=$('#toED').value||'';x.tm=$('#toET').value||'';TDO.edit=null;commit();return}
+  if((x=f('data-tox'))){snap();S.todos=S.todos.filter(y=>y.id!==x.id);TDO.edit=null;commit();return}
 });
 // ---------- agenda du jour (heure par heure) ----------
 const EVK0={evt:['Événement','#7c6fd6'],mtg:['Réunion','#3b82c4'],rdv:['Rendez-vous','#d9485f'],perso:['Perso','#5fa883'],trajet:['Trajet','#8a817c'],cours:['Cours','#0e7490'],sport:['Sport','#2f9e6a'],sante:['Santé','#e5487f'],sortie:['Sortie','#ef8a3c'],admin:['Admin','#d4a017'],famille:['Famille','#b5651d'],vol:['Vol','#5b6ee1'],hotel:['Hôtel','#9a6fb0'],visite:['Visite','#0ea5a4']};
