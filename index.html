@@ -965,9 +965,10 @@ $('#bkSave').onclick=async()=>{const data=JSON.stringify({horizon:1,at:new Date(
   const f=new File([data],name,{type:'application/json'});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});$('#iomsg').textContent='Fichier prêt : choisis « Enregistrer dans Fichiers ».';return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);$('#iomsg').textContent='Fichier téléchargé.'};
-function addImport(o){snap();S.sessions=S.sessions||[];const have=new Set(S.sessions.map(z=>z.id));let n=0;for(const ev of o.sessions||[])if(ev&&ev.id&&!have.has(ev.id)){S.sessions.push(ev);n++}
-    for(const id in (o.notes||{})){const i=item(id);if(i&&!(i.notes||'').includes(o.notes[id].slice(0,30)))i.notes=(i.notes?i.notes+'\n':'')+o.notes[id]}
-    for(const u of o.items||[]){const i=item(u.id);if(i)Object.assign(i,u)}S.travelV=1;S.planned=[];autoPlan(mon(TODAY),false);commit();
+function addTo(st,o){st.sessions=st.sessions||[];for(const d of o.dropAuto||[])st.sessions=st.sessions.filter(z=>!(z.auto&&!z.done&&z.date===d.date&&(d.items||[]).includes(z.item)));const have=new Set(st.sessions.map(z=>z.id));let n=0;for(const ev of o.sessions||[])if(ev&&ev.id&&!have.has(ev.id)){st.sessions.push(ev);n++}
+    for(const id in (o.notes||{})){const i=(st.items||[]).find(z=>z.id===id);if(i&&!(i.notes||'').includes(o.notes[id].slice(0,30)))i.notes=(i.notes?i.notes+'\n':'')+o.notes[id]}
+    for(const u of o.items||[]){const i=(st.items||[]).find(z=>z.id===u.id);if(i)Object.assign(i,u)}if(o.flag)st[o.flag]=1;return n}
+function addImport(o){snap();const n=addTo(S,o);S.planned=[];autoPlan(mon(TODAY),false);commit();
     const m=TT(`Ajouté : ${n} événement(s). Rien d’autre n’a changé.`,`Added: ${n} event(s). Nothing else changed.`);$('#iomsg').textContent=m;if($('#syMsg'))$('#syMsg').textContent=m;}
 $('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let raw='';try{raw=(await f.text()).replace(/^\uFEFF/,'').trim()}catch(_){}
   const bad=m=>{$('#iomsg').textContent=m;if($('#syMsg'))$('#syMsg').textContent=m};
