@@ -33,6 +33,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .note{font-size:12px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .todoc .toadd{display:flex;gap:8px;margin:4px 0 8px}.todoc .toadd #toN{flex:1 1 auto;min-width:0}.todoc .toadd #toD{flex:0 0 auto;width:140px}.tdg{font-size:12px;font-weight:700;color:var(--acc);margin:10px 0 0}.tdg.lt{color:var(--red)}.tdo .tck{width:26px;height:26px;border-radius:50%;padding:0;flex:0 0 auto}.tdo .nm2{flex:1;cursor:pointer}.tdo.ed{flex-wrap:wrap}.tdo.ed #toE{flex:1 1 100%}.lnkb{background:none;border:0;color:var(--acc);padding:8px 0;font:inherit;font-size:13px;cursor:pointer;display:block}
+.wpick{position:fixed;z-index:60;min-width:220px;max-width:300px;background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column}.wpick .wph{font-size:12px;font-weight:700;color:var(--acc);padding:6px 8px}.wpick button{display:flex;align-items:center;gap:8px;text-align:left;background:none;border:0;border-radius:9px;padding:9px 8px;font:inherit;font-size:14px;color:inherit;cursor:pointer}.wpick button:hover{background:var(--line)}.wpick .wpx{color:var(--mute);justify-content:center}
 </style>
 </head>
 <body>
@@ -1143,7 +1144,7 @@ $('#week').addEventListener('pointerdown',e=>{
   const se=e.target.closest('[data-ses]'),col=e.target.closest('.dcol');if(!col)return;
   const r=col.getBoundingClientRect();
   if(se){const x=sess(se.dataset.ses);wdrag={mode:e.target.dataset.rz?'rz':'mv',id:x.id,el:se,y:e.clientY,x0:e.clientX,grab:(e.clientY-se.getBoundingClientRect().top)/PH*60,start:x.start,dur:x.dur,day:N(x.date),moved:0,orig:JSON.stringify(S)};se.setPointerCapture(e.pointerId);e.preventDefault()}
-  else wdrag={mode:'new',day:+col.dataset.day,min:Math.floor(((e.clientY-r.top)/PH*60+H0*60)/30)*30,x0:e.clientX,y:e.clientY,moved:0};
+  else wdrag={mode:'new',day:+col.dataset.day,min:Math.floor(((e.clientY-r.top)/PH*60+H0*60)/30)*30,x0:e.clientX,y:e.clientY,moved:0,pid:e.pointerId,t0:Date.now()};
 });
 addEventListener('pointermove',e=>{
   if(!wdrag)return;if(Math.abs(e.clientY-wdrag.y)+Math.abs(e.clientX-wdrag.x0)>6)wdrag.moved=1;
@@ -1155,10 +1156,11 @@ addEventListener('pointermove',e=>{
   let m=Math.round(((e.clientY-r.top)/PH*60+H0*60-wdrag.grab)/SN)*SN;m=Math.max(H0*60,Math.min(m,H1*60-wdrag.dur));
   wdrag.nday=+col.dataset.day;wdrag.nstart=m;if(el.parentElement!==col)col.appendChild(el);el.style.top=((m-H0*60)/60*PH)+'px';
 });
-addEventListener('pointerup',()=>{
+// un geste annulé (défilement au doigt) ne doit jamais créer de créneau plus tard
+addEventListener('pointercancel',()=>{if(!wdrag)return;const d=wdrag;wdrag=null;if(d.mode!=='new')renderWeek()});
+addEventListener('pointerup',e=>{
   if(!wdrag)return;const d=wdrag;wdrag=null;
-  if(d.mode==='new'){if(d.moved)return;const act=leafActive(d.day,d.day);const i=(sel&&item(sel))||act[0]||S.items.find(x=>x.cat!=='jal'&&!kids(x.id).length);if(!i)return;
-    snap();const x={id:uid(),item:i.id,date:ISO(d.day),start:Math.min(d.min,H1*60-60),dur:60,auto:false,done:false};S.sessions.push(x);selSess=x.id;renderWeek();save();return}
+  if(d.mode==='new'){if(d.moved||e.pointerId!==d.pid||Date.now()-d.t0>700)return;const c=e.target&&e.target.closest&&e.target.closest('.dcol');if(!c||+c.dataset.day!==d.day)return;weekPick(d,e);return}
   const x=sess(d.id);if(!x)return;
   if(!d.moved){selSess=x.id;sel=null;selCat=null;renderWeek();return}
   undoS.push(d.orig);redoS=[];x.auto=false;
@@ -1228,6 +1230,16 @@ $('#todayv').addEventListener('click',e=>{const t=e.target;
   const dn=t.closest('[data-tdone]');if(dn){const x=sess(dn.dataset.tdone);if(x){snap();x.done=!x.done;const i=item(x.item);if(i){if(x.done&&!x.counted){i.logged=(i.logged||0)+x.dur;x.counted=true}else if(!x.done&&x.counted){i.logged=Math.max(0,i.logged-x.dur);x.counted=false}}commit()}}
   const rg=t.closest('[data-treg]');if(rg){snap();item(rg.dataset.treg).registered=true;commit()}
 });
+// ---------- semaine : toucher une case vide → choisir quoi ajouter ----------
+function weekPickClose(){const p=$('#wpick');if(p)p.remove()}
+function weekPick(d,e){weekPickClose();const st=Math.min(d.min,H1*60-60),act=leafActive(d.day,d.day),L=[];const sI=sel&&item(sel);if(sI&&!kids(sI.id).length&&sI.cat!=='jal')L.push(sI);for(const i of act)if(!L.includes(i))L.push(i);if(!L.length){const w0=mon(d.day);for(const i of leafActive(w0,w0+6))if(!L.includes(i))L.push(i)}if(!L.length){const f=S.items.find(x=>x.cat!=='jal'&&!x.done&&!kids(x.id).length);if(f)L.push(f)}
+  const dt=new Date(d.day*864e5),p=document.createElement('div');p.id='wpick';p.className='wpick';
+  p.innerHTML=`<div class="wph">${TT('Ajouter','Add')} · ${JOURS[dt.getUTCDay()]} ${dt.getUTCDate()} · ${hhmm(st)}</div>${L.slice(0,6).map(i=>`<button data-wpi="${esc(i.id)}"><span class="dot" style="background:${esc(colorOf(i))}"></span>${esc(i.name)}</button>`).join('')}<button data-wpe="1">＋ ${TT('Événement / rendez-vous','Event / appointment')}</button><button data-wpx="1" class="wpx">${TT('Annuler','Cancel')}</button>`;
+  document.body.appendChild(p);const W=p.offsetWidth,H=p.offsetHeight;p.style.left=Math.max(8,Math.min(e.clientX,innerWidth-W-8))+'px';p.style.top=Math.max(8,Math.min(e.clientY,innerHeight-H-8))+'px';
+  p.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;weekPickClose();
+    if(b.dataset.wpi){snap();const x={id:uid(),item:b.dataset.wpi,date:ISO(d.day),start:st,dur:60,auto:false,done:false};S.sessions.push(x);selSess=x.id;renderWeek();save()}
+    else if(b.dataset.wpe){TD=d.day;dayEdit={start:st};setView('today');setTimeout(()=>{const f=$('#df_t')||document.querySelector('.dform input');if(f){f.scrollIntoView({block:'center'});f.focus()}},150)}});
+  setTimeout(()=>addEventListener('pointerdown',function o(ev){if(!ev.target.closest('#wpick')){weekPickClose();removeEventListener('pointerdown',o,true)}},true),0)}
 // ---------- to-do list ----------
 let TDO={edit:null,later:false,done:false};
 function todoRow(x){const iso=ISO(TODAY),late=x.d&&x.d<iso&&!x.done;
