@@ -34,6 +34,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .todoc .toadd{display:flex;gap:8px;margin:4px 0 8px}.todoc .toadd #toN{flex:1 1 auto;min-width:0}.todoc .toadd #toD{flex:0 0 auto;width:140px}.tdg{font-size:12px;font-weight:700;color:var(--acc);margin:10px 0 0}.tdg.lt{color:var(--red)}.tdo .tck{width:26px;height:26px;border-radius:50%;padding:0;flex:0 0 auto}.tdo .nm2{flex:1;cursor:pointer}.tdo.ed{flex-wrap:wrap}.tdo.ed #toE{flex:1 1 100%}.lnkb{background:none;border:0;color:var(--acc);padding:8px 0;font:inherit;font-size:13px;cursor:pointer;display:block}
 .wpick{position:fixed;z-index:60;min-width:220px;max-width:300px;background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column}.wpick .wph{font-size:12px;font-weight:700;color:var(--acc);padding:6px 8px}.wpick button{display:flex;align-items:center;gap:8px;text-align:left;background:none;border:0;border-radius:9px;padding:9px 8px;font:inherit;font-size:14px;color:inherit;cursor:pointer}.wpick button:hover{background:var(--line)}.wpick .wpx{color:var(--mute);justify-content:center}
+.dfold summary{cursor:pointer;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;list-style:none}.dfold summary::-webkit-details-marker{display:none}.dfold[open] summary{margin-bottom:8px}.dit{border-top:1px solid var(--line);padding:10px 0}.dih{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.dih small{color:var(--mute);width:100%;padding-left:18px}.dnw{color:var(--acc);font-weight:700}.dih b{flex:1;min-width:0}@media (max-width:480px){#nav .tb{font-size:9px!important;letter-spacing:-.02em;min-width:0!important;padding-left:0!important;padding-right:0!important}#nav .tb svg{width:21px;height:21px}#docsv .rsi small{display:block;margin-left:0}}.dsub{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:8px 0 2px 18px}.dit .rsi{margin-left:18px}.dit .mini{margin:8px 0 0 18px}#docQ{width:100%}#docsv .rsi small{color:var(--mute);margin-left:6px}
 </style>
 </head>
 <body>
@@ -77,6 +78,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <button class="tb" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Aujourd’hui</button>
   <button class="tb" data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M7 13h5M7 17h9"/></svg>Planning</button>
   <button class="tb" data-tab="rev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="3" width="13" height="17" rx="2.5"/><path d="M3 7v12a2 2 0 0 0 2 2h10M10 9h5M10 13h5"/></svg>Révisions</button>
+  <button class="tb" data-tab="docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Documents</button>
   <button class="tb" data-tab="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progrès</button>
   <button class="tb" data-tab="money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M2 10h20M16 15h2M6 6l9-3 2 3"/></svg>Argent</button>
   <button class="tb" data-tab="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Notes</button>
@@ -151,6 +153,7 @@ main{flex:1;display:flex;min-height:0;background:var(--bg);border-radius:22px 0 
   <div id="revv" class="tab" hidden></div>
   <div id="expv" class="tab" hidden></div>
   <div id="notesv" class="tab" hidden></div>
+  <div id="docsv" class="tab" hidden></div>
   <div id="setv" class="tab" hidden></div>
   <div id="scroller"><div id="canvas"></div></div>
   <div id="week" hidden></div>
@@ -1058,7 +1061,7 @@ addEventListener('resize',()=>rv());
 
 // ---------- week view (hour by hour) ----------
 const H0=6,H1=24,PH=48,SN=15;
-const rv=()=>(applyUI(),{week:renderWeek,prog:renderProg,bud:renderBud,pf:renderPf,today:renderToday,rev:renderRev,exp:renderExp,notes:renderNotes,set:renderSet}[view]||render)();
+const rv=()=>(applyUI(),{docs:renderDocs,week:renderWeek,prog:renderProg,bud:renderBud,pf:renderPf,today:renderToday,rev:renderRev,exp:renderExp,notes:renderNotes,set:renderSet}[view]||render)();
 let view='gantt',WS=0,selSess=null,wdrag=null;
 try{view=localStorage.getItem('g27view')||'today'}catch(_){}
 const mon=n=>n-((new Date(n*864e5).getUTCDay()+6)%7);
@@ -1125,10 +1128,10 @@ function renderWeek(){
   const sc=$('#wscroll');sc.scrollTop=keep??(7.5-H0)*PH;
   panel();runChip();remBadge();
 }
-const TABOF={today:'today',gantt:'plan',week:'plan',rev:'rev',prog:'prog',exp:'money',bud:'money',pf:'money',notes:'notes',set:'set'};
-const TITLES={set:['Réglages','Langue, couleurs, affichage'],today:['Aujourd’hui','Ta journée, tes inscriptions, ta révision'],gantt:['Planning','Glisse ou étire les barres · poignée ⠿ pour changer de ligne · touche un nom pour l’éditer'],week:['Planning','Heure par heure · glisse un bloc, étire son bord bas'],rev:['Révisions','Réponds, compare, fais corriger, suis ton historique'],prog:['Progrès','Temps réel vs prévu, preuves obtenues'],exp:['Argent','Budget du mois, consommation et relevés'],bud:['Argent','Budget des formations et certifs'],pf:['Argent','Portefeuille et patrimoine'],notes:['Notes & idées','Écris, demande à Claude, garde les réponses']};
+const TABOF={docs:'docs',today:'today',gantt:'plan',week:'plan',rev:'rev',prog:'prog',exp:'money',bud:'money',pf:'money',notes:'notes',set:'set'};
+const TITLES={docs:['Documents','Fiches PDF, cours, liens et vidéos, rangés par thème'],set:['Réglages','Langue, couleurs, affichage'],today:['Aujourd’hui','Ta journée, tes inscriptions, ta révision'],gantt:['Planning','Glisse ou étire les barres · poignée ⠿ pour changer de ligne · touche un nom pour l’éditer'],week:['Planning','Heure par heure · glisse un bloc, étire son bord bas'],rev:['Révisions','Réponds, compare, fais corriger, suis ton historique'],prog:['Progrès','Temps réel vs prévu, preuves obtenues'],exp:['Argent','Budget du mois, consommation et relevés'],bud:['Argent','Budget des formations et certifs'],pf:['Argent','Portefeuille et patrimoine'],notes:['Notes & idées','Écris, demande à Claude, garde les réponses']};
 function setView(v){view=v;try{localStorage.setItem('g27view',v)}catch(_){}
-  const panes={gantt:'#scroller',week:'#week',prog:'#prog',bud:'#bud',pf:'#pf',today:'#todayv',rev:'#revv',exp:'#expv',notes:'#notesv',set:'#setv'};
+  const panes={docs:'#docsv',gantt:'#scroller',week:'#week',prog:'#prog',bud:'#bud',pf:'#pf',today:'#todayv',rev:'#revv',exp:'#expv',notes:'#notesv',set:'#setv'};
   for(const[k,sel2]of Object.entries(panes))$(sel2).hidden=k!==v;
   for(const t of document.querySelectorAll('#nav .tb'))t.classList.toggle('on',t.dataset.tab===TABOF[v]);
   $('#gPlan').hidden=!(v==='gantt'||v==='week');$('#gMoney').hidden=!(v==='bud'||v==='pf'||v==='exp');
@@ -1243,6 +1246,42 @@ function weekPick(d,e){weekPickClose();const st=Math.min(d.min,H1*60-60),act=lea
     if(b.dataset.wpi){snap();const x={id:uid(),item:b.dataset.wpi,date:ISO(d.day),start:st,dur:60,auto:false,done:false};S.sessions.push(x);selSess=x.id;renderWeek();save()}
     else if(b.dataset.wpe){TD=d.day;dayEdit={start:st};setView('today');setTimeout(()=>{const f=$('#df_t')||document.querySelector('.dform input');if(f){f.scrollIntoView({block:'center'});f.focus()}},150)}});
   setTimeout(()=>addEventListener('pointerdown',function o(ev){if(!ev.target.closest('#wpick')){weekPickClose();removeEventListener('pointerdown',o,true)}},true),0)}
+// ---------- Documents : fiches, cours, liens et vidéos par thème ----------
+const YT=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+const SUG={a1:[['AI Fluency (Anthropic) · les 4D','Anthropic AI Fluency framework delegation description discernment diligence'],['IA générative expliquée simplement','generative AI explained simply large language models'],['Bien utiliser Claude (débuter)','Claude AI tutorial beginners Anthropic']],
+ f1:[['Analyser un ETF (frais, réplication, composition)','how to analyze an ETF expense ratio tracking difference holdings'],['Chevauchement entre ETF','ETF overlap portfolio diversification explained']],
+ f2:[['Suivre son portefeuille simplement','how to track investment portfolio spreadsheet beginners'],['Rééquilibrer un portefeuille','portfolio rebalancing explained']],
+ f4:[['Écrire ses règles d’investissement','investment policy statement personal how to write'],['Investir passivement (Boglehead)','bogleheads investing philosophy explained']],
+ f3:[['Faire son bilan patrimonial','bilan patrimonial comment le faire soi-même'],['Valeur nette (net worth) expliquée','net worth calculation explained personal finance']],
+ a2:[['Python pour débutants','python for beginners full course'],['Claude Code : premiers pas','Claude Code tutorial getting started']],
+ x1a:[['VBA Excel pour débutants','Excel VBA beginner tutorial macros'],['Boucles et variables en VBA','Excel VBA loops variables explained']],
+ s1:[['Fabrication des puces, étape par étape','semiconductor manufacturing process explained step by step'],['Packaging des circuits intégrés','IC packaging explained wire bond flip chip']],
+ f5a:[['Financial Markets (Yale, Robert Shiller)','Robert Shiller Financial Markets Yale lecture 1'],['Marchés financiers : les bases','financial markets explained basics stocks bonds']],
+ l4:[['HSK 2 · vocabulaire et grammaire','HSK 2 Chinese course lesson 1'],['Les tons du chinois','Mandarin tones explained beginners']],
+ c1:[['Apprendre un morceau de piano, méthode','how to learn a piano piece efficiently practice']],
+ r2:[['Analyse de défaillance (failure analysis)','failure analysis metallurgy case study']],r3:[['FAI AS9102 expliqué','AS9102 first article inspection explained']],r4:[['Science des matériaux, MOOC','materials science course introduction']]};
+let DQ='';
+function docItem(i){const L=resOf(i),pdf=L.filter(r=>/^pdf\//.test(r.u||'')||r.a),vid=L.filter(r=>/youtu/.test(r.u||'')),lk=L.filter(r=>!pdf.includes(r)&&!vid.includes(r));
+  const sg=(SUG[i.id]||[[TT('Vidéos sur ce thème','Videos on this topic'),i.name.replace(/[·(].*$/,'').trim()]]).map(([n,q])=>({n,u:YT(q)}));
+  const row=(r,ic)=>`<div class="rsi">${ic==='vid'?'<span class="ytb">▶</span>':svgI(ic)}<a href="${esc(safeU(r.a?'/_blob/'+r.a:r.u))}" target="_blank" rel="noopener">${esc(r.n||r.u)}</a></div>`;
+  const now=i.start<=ISO(TODAY)&&i.end>=ISO(TODAY);
+  return`<div class="dit"><div class="dih"><span class="dot" style="background:${esc(colorOf(i))}"></span><b>${esc(i.name)}</b><small>${fmt(i.start)} → ${fmt(i.end)}${now?' · <span class="dnw">'+TT('en cours','now')+'</span>':''}</small></div>
+   ${pdf.length?`<div class="dsub">${TT('Fiches PDF','PDF sheets')}</div>${pdf.map(r=>row(r,'file')).join('')}`:''}
+   ${lk.length?`<div class="dsub">${TT('Cours et liens','Courses and links')}</div>${lk.map(r=>row(r,'link')).join('')}`:''}
+   <div class="dsub">${TT('Vidéos','Videos')}</div>${vid.map(r=>row(r,'vid')).join('')}${sg.map(r=>row(r,'vid')).join('')}
+   <button class="mini" data-dgo="${esc(i.id)}">${TT('Ajouter un lien ou un PDF','Add a link or PDF')} ›</button></div>`}
+function renderDocs(){const q=DQ.trim().toLowerCase(),iso=ISO(TODAY);
+  const all=S.items.filter(i=>i.cat!=='jal'&&!i.done&&!kids(i.id).length&&i.end>=ISO(TODAY-30));
+  const match=i=>!q||(i.name+' '+resOf(i).map(r=>r.n).join(' ')+' '+(SUG[i.id]||[]).map(x=>x[0]).join(' ')).toLowerCase().includes(q);
+  const pdfs=[];for(const i of S.items)for(const r of resOf(i))if((/^pdf\//.test(r.u||'')||r.a)&&!pdfs.some(x=>x.u===r.u&&x.a===r.a))pdfs.push(Object.assign({it:i.name},r));
+  let h=`<div class="card"><input id="docQ" placeholder="${TT('Chercher un cours, une fiche, une vidéo…','Search a course, sheet, video…')}" value="${esc(DQ)}" autocomplete="off"></div>`;
+  h+=`<details class="card dfold" open><summary>📄 ${TT('Toutes les fiches PDF','All PDF sheets')} <span class="note">${pdfs.length}</span></summary>${pdfs.filter(r=>!q||(r.n+' '+r.it).toLowerCase().includes(q)).map(r=>`<div class="rsi">${svgI('file')}<a href="${esc(safeU(r.a?'/_blob/'+r.a:r.u))}" target="_blank" rel="noopener">${esc(r.n)}</a><small>${esc(r.it)}</small></div>`).join('')||`<p class="note">${TT('Aucune fiche.','No sheet.')}</p>`}<p class="note">${TT('Elles s’ouvrent aussi hors ligne.','They also open offline.')}</p></details>`;
+  for(const c of S.cats.filter(c=>c.id!=='jal')){const L=all.filter(i=>i.cat===c.id&&match(i)).sort((a,b)=>a.start<b.start?-1:1);if(!L.length)continue;
+    const act=L.some(i=>i.start<=ISO(TODAY+21)&&i.end>=iso);
+    h+=`<details class="card dfold"${act||q?' open':''}><summary><span class="dot" style="background:${esc(c.color||'#c9727b')}"></span>📁 ${esc(c.name)} <span class="note">${L.length}</span></summary>${L.map(docItem).join('')}</details>`}
+  $('#docsv').innerHTML=h}
+$('#docsv').addEventListener('input',e=>{if(e.target.id==='docQ'){DQ=e.target.value;const pos=e.target.selectionStart;renderDocs();const n=$('#docQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}});
+$('#docsv').addEventListener('click',e=>{const b=e.target.closest('[data-dgo]');if(!b)return;const id=b.dataset.dgo;setView('gantt');sel=id;selCat=null;rv()});
 // ---------- to-do list ----------
 let TDO={edit:null,later:false,done:false};
 function todoRow(x){const iso=ISO(TODAY),late=x.d&&x.d<iso&&!x.done;
