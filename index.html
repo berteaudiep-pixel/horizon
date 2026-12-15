@@ -566,6 +566,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const N=iso=>{const [y,m,d]=iso.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
 const ISO=n=>new Date(n*864e5).toISOString().slice(0,10);
 const now=new Date(),TODAY=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5;
+// l'app reste ouverte en arrière-plan sur iPhone/iPad : si le jour a changé, on recharge (date, semaine, widget à jour)
+function dayCheck(){const n=new Date();if(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5!==TODAY){try{localStorage.setItem('g27dayReload',String(Date.now()))}catch(_){}location.reload()}}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')dayCheck()});addEventListener('focus',dayCheck);addEventListener('pageshow',dayCheck);setInterval(dayCheck,60000);
 const MO=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'],WD=['D','L','M','M','J','V','S'];
 const fmt=iso=>{const d=new Date(N(iso)*864e5);return d.getUTCDate()+' '+MO[d.getUTCMonth()]+' '+String(d.getUTCFullYear()).slice(2)};
 const clone=o=>JSON.parse(JSON.stringify(o));
