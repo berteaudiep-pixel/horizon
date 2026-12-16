@@ -2308,17 +2308,17 @@ function parseAmt(t){t=String(t||'').replace(/ | /g,' ').trim();let cur='EUR'
   let n=t.replace(/[^0-9.,\-]/g,'');const neg=/^-/.test(n);n=n.replace(/-/g,'');const li=Math.max(n.lastIndexOf(','),n.lastIndexOf('.'));
   if(li>=0){const dec=n.length-li-1,both=n.includes(',')&&n.includes('.');if(both||(dec>0&&dec<=2&&!['KRW','VND','IDR','JPY'].includes(cur)))n=n.slice(0,li).replace(/[.,]/g,'')+'.'+n.slice(li+1);else n=n.replace(/[.,]/g,'')}
   const v=parseFloat(n);return{cur,v:isFinite(v)?Math.abs(v):null,neg}}
-function parseNotif(o){const ti=String(o.title||'').trim(),bo=String(o.body||o.subtitle||'').trim(),all=(ti+' · '+bo).replace(/ | /g,' ');
-  if(/re[çc]u|received|added|ajout[ée]|top.?up|recharg|virement (entrant|re[çc]u)|refund|rembours|cashback|refus[ée]|declined|[ée]chec|failed|insufficient|code|connexion|login/i.test(all))return null;
+function parseNotif(o){const ti=String(o.title||'').trim(),bo=[o.subtitle,o.body].filter(Boolean).join(' · ').trim(),all=(ti+' · '+bo).replace(/ | /g,' ');
+  if(/re[çc]u|received|incoming|credited|cr[ée]dit[ée]|added|ajout[ée]|top.?up|recharg|virement (entrant|re[çc]u)|refund|rembours|cashback|refus[ée]|declined|[ée]chec|failed|insufficient|\bcode\b|\botp\b|connexion|login|log.?in|solde|balance|savings plan|plan d.[ée]pargne|sparplan|ordre|order|ex[ée]cut|dividend|int[ée]r[êe]ts?|interest|relev[ée]|statement|limit|plafond|salaire|salary/i.test(all))return null;
   const m=all.match(/(?:US\$|S\$|RM|Rp|₩|€|£|¥|₫|\$|\b(?:SGD|EUR|KRW|USD|VND|IDR|JPY|MYR|GBP))\s?-?\d[\d.,\s]*\d|(?:US\$|S\$|RM|Rp|₩|€|£|¥|₫|\$)\s?\d|-?\d[\d.,\s]*\d?\s?(?:€|₩|₫|원|円|KRW|EUR|SGD|USD|VND|IDR|JPY|MYR|GBP)(?![A-Za-z])/);if(!m)return null;
   let mer='';const k=all.match(/(?:\bat|\bchez|\bà|\bauprès de|\bin|\bto|\bpour)\s+([^·.,!\n]+?)(?:\s+(?:with|avec|using|sur|on)\b|[·.,!\n]|$)/i);
-  if(k)mer=k[1].trim();else if(ti&&!ti.includes(m[0]))mer=ti.replace(/^[^\p{L}\p{N}]+/u,'');return{amount:m[0],merchant:mer||o.app||'Paiement',card:o.card||o.app||''}}
+  if(k)mer=k[1].trim();else if(ti&&!ti.includes(m[0]))mer=ti.replace(/^[^\p{L}\p{N}]+/u,'');return{amount:m[0],merchant:mer||o.app||'Paiement',card:[o.card,o.app,all].filter(Boolean).join(' ')}}
 function guessCat(m,cur){m=String(m||'').toLowerCase();
   const R=[[/grab|uber|taxi|bolt|gojek|metro|korail|sncf|ratp|transit|mrt|bus|t-money|tmoney|airline|air |airport|ferry|12go/,'Transport'],
     [/gs25|cu |7-eleven|seven|family ?mart|lawson|emart|lotte mart|carrefour|monoprix|lidl|auchan|franprix|leclerc|intermarch|fairprice|cold storage|sheng siong|supermar|market|daiso|olive ?young/,'Alimentaire'],
     [/starbucks|coffee|caf[eé]|bar |pub|beer|bakery|boulang/,'Sortie/verre'],[/apple\.com|netflix|spotify|youtube|icloud|google|disney|claude|anthropic|openai/,'Abonnement']];
   for(const[r,c]of R)if(r.test(m+' '))return c;return!['EUR','SGD'].includes(cur)?'Vacances':/store|shop|boutique|zara|uniqlo|h&m|amazon/.test(m)?'Shopping':'Autre'}
-function guessAcc(c){c=String(c||'').toLowerCase();return/revolut/.test(c)?'REV':/dbs|posb/.test(c)?'DBS':/cr[ée]dit agricole|\bca\b|mastercard ca/.test(c)?'CA':/trade ?republic/.test(c)?'TRC':'AUT'}
+function guessAcc(c){c=String(c||'').toLowerCase();return/revolut/.test(c)?'REV':/dbs|posb|digibank|paylah/.test(c)?'DBS':/cr[ée]dit agricole|ma banque|\bca\b|mastercard ca/.test(c)?'CA':/trade ?republic/.test(c)?'TRC':'AUT'}
 let inboxDel=[];
 async function ghInbox(){try{const r=await ghReq('inbox');if(r.status===404||!r.ok)return 0;const list=(await r.json()).filter(f=>f.type==='file'&&/\.json$/.test(f.name));let n=0;
   for(const f of list.slice(0,40)){const id='ap'+f.name.replace(/\.json$/,'').replace(/[^A-Za-z0-9]/g,'').slice(-24);
@@ -2327,7 +2327,7 @@ async function ghInbox(){try{const r=await ghReq('inbox');if(r.status===404||!r.
       if(o&&!o.amount&&(o.title||o.body)){const q=parseNotif(o);o=q?Object.assign({date:o.date},q):null}
       if(o){const a=parseAmt(o.amount);if(a.v){const cur=FXR[a.cur]?a.cur:'EUR',keep=cur==='EUR'||cur==='SGD'||CURS[cur];
         const dt=/^\d{4}-\d{2}-\d{2}/.test(o.date||'')?o.date.slice(0,10):ISO(TODAY);S.exp=S.exp||[];
-        S.exp.push({id,amount:keep?a.v:+(a.v*(FXR[cur]||1)).toFixed(2),cat:guessCat(o.merchant,cur),desc:String(o.merchant||'Apple Pay').slice(0,80),date:dt,acc:guessAcc(o.card),cur:keep?cur:'EUR',kind:a.neg?'inc':'exp',src:'wallet',at:Date.now()});n++}}}
+        S.exp.push({id,amount:keep?a.v:+(a.v*(FXR[cur]||1)).toFixed(2),cat:guessCat(o.merchant,cur),desc:String(o.merchant||'Apple Pay').slice(0,80),date:dt,acc:(g=>g==='AUT'&&!['EUR','SGD'].includes(cur)?'REV':g)(guessAcc(o.card)),cur:keep?cur:'EUR',kind:a.neg?'inc':'exp',src:'wallet',at:Date.now()});n++}}}
     inboxDel.push(f)}
   if(n){try{localStorage.setItem('g27state',JSON.stringify(S))}catch(_){}toast(`📲 ${n} ${TT(n>1?'paiements Apple Pay ajoutés':'paiement Apple Pay ajouté',n>1?'Apple Pay payments added':'Apple Pay payment added')}`);if(['exp','bud','today'].includes(view))rv()}return n}catch(_){return 0}}
 async function ghInboxClean(){const L=inboxDel;inboxDel=[];for(const f of L){try{await ghReq('inbox/'+f.name,{method:'DELETE',body:JSON.stringify({message:'Horizon · dépense importée',sha:f.sha}),headers:{'Content-Type':'application/json'}})}catch(_){}}}
