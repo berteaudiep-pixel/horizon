@@ -725,18 +725,19 @@ function renderPlanList(){
   const C0=$('#canvas');C0.style.width='';
   const W0=Date.UTC(new Date(TODAY*864e5).getUTCFullYear(),new Date(TODAY*864e5).getUTCMonth(),1)/864e5-0,W1=W0+183,WL=W1-W0;
   const P=n=>Math.max(0,Math.min(100,(n-W0)/WL*100));
-  const fd=iso=>{const d=new Date(N(iso)*864e5);return d.getUTCDate()+' '+MO[d.getUTCMonth()]+(d.getUTCFullYear()!==new Date(TODAY*864e5).getUTCFullYear()?' '+String(d.getUTCFullYear()).slice(2):'')};
+  const MS=k=>LANG==='en'?MOEN[k]:MO[k].replace('.',''),fd=iso=>{const d=new Date(N(iso)*864e5);return d.getUTCDate()+' '+MS(d.getUTCMonth())+(d.getUTCFullYear()!==new Date(TODAY*864e5).getUTCFullYear()?' '+String(d.getUTCFullYear()).slice(2):'')};
   const flt=(()=>{try{return localStorage.getItem('g27plf')||'act'}catch(_){return 'act'}})();
+  const isAct=i=>{const[a,b]=span(i);return !i.done&&b>=TODAY},nAll=S.items.length,nAct=S.items.filter(isAct).length;
   // charge des 10 prochaines semaines
   const lim=+S.limit||10;let w=TODAY;while(new Date(w*864e5).getUTCDay()!==1)w--;
   const capOf=n=>{let c=null;for(const i of S.items)if(i.cat==='jal'&&i.cap!=null&&N(i.start)<=n+3&&N(i.end)>=n+3)c=c==null?i.cap:Math.min(c,i.cap);return c==null?lim:c};
   const wk=[];for(let k=0;k<10;k++){const n=w+7*k;let s2=0;for(const i of S.items){if(kids(i.id).length||i.done||i.cat==='jal')continue;if(N(i.start)<=n+6&&N(i.end)>=n)s2+=+i.hpw||0}wk.push([n,s2,capOf(n)])}
   const mx=Math.max(lim*1.3,...wk.map(x=>Math.max(x[1],x[2])));
   let h=`<div class="pl"><section class="plhead"><div class="plstat"><span>${TT('Cette semaine','This week')}</span><b class="${wk[0][1]>wk[0][2]?'over':''}">${+wk[0][1].toFixed(1)} h</b><small>/ ${wk[0][2]} h ${TT('max','max')}</small></div>
-  <div class="plload">${wk.map(([n,v,c],k)=>`<div class="plw${k===0?' now':''}"><i class="${v>c?'over':''}" style="height:${Math.max(v?4:0,v/mx*100)}%"></i><em style="bottom:${c/mx*100}%"></em><small>S${isoWeek(n)}</small></div>`).join('')}</div></section>
-  <div class="plbar"><span class="seg"><button data-plf="act" class="${flt==='act'?'on':''}">${TT('En cours & à venir','Current & upcoming')}</button><button data-plf="all" class="${flt==='all'?'on':''}">${TT('Tout','All')}</button></span></div>
+  <div class="plload">${wk.map(([n,v,c],k)=>`<div class="plw${k===0?' now':''}"><i class="${v>c?'over':''}" style="height:${Math.max(v?4:0,v/mx*100)}%"></i><em style="bottom:${c/mx*100}%"></em><small>${TT('S','W')}${isoWeek(n)}</small></div>`).join('')}</div></section>
+  <div class="plbar"><span class="seg"><button data-plf="act" class="${flt==='act'?'on':''}">${TT('En cours & à venir','Current & upcoming')} · ${nAct}</button><button data-plf="all" class="${flt==='all'?'on':''}">${TT('Tout','All')} · ${nAll}</button></span>${nAct===nAll?`<p class="note" style="margin:6px 2px 0">${TT('Aucun objectif passé ou terminé pour l’instant : les deux vues sont identiques. Coche « Terminé » sur un objectif et il disparaîtra de « En cours ».','No past or finished goals yet, so both views are the same. Mark a goal “Done” and it leaves “Current”.')}</p>`:''}</div>
   <div class="plrul"><span class="plrl"></span><div class="plrt">`;
-  for(let m=0;m<6;m++){const d=new Date(W0*864e5);const n=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+m,1)/864e5;if(n>=W1)break;h+=`<span style="left:${P(n)}%">${MO[new Date(n*864e5).getUTCMonth()].replace('.','')}</span>`}
+  for(let m=0;m<6;m++){const d=new Date(W0*864e5);const n=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+m,1)/864e5;if(n>=W1)break;h+=`<span style="left:${P(n)}%" data-noi18n>${MS(new Date(n*864e5).getUTCMonth())}</span>`}
   h+=`<i style="left:${P(TODAY)}%"></i></div></div>`;
   let hidden=0;
   const show=i=>{if(flt==='all')return true;const[a,b]=span(i);return !i.done&&b>=TODAY};
