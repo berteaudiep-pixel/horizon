@@ -1565,7 +1565,7 @@ function expCats(k){refreshSec();return k==='exp'?[...SEC[0][2],...SEC[3][2]].fi
 function drawExp(){const k=EXF.kind,cats=expCats(k);if(!cats.includes(EXF.cat))EXF.cat=cats[0];
   const B=bud(),P=pivot(),m=ISO(TODAY).slice(0,7),spent=-((P[m]||{})[EXF.cat]||0),b=B[EXF.cat]||0;
   $('#expf').innerHTML=`${EXF.editId?'<p class="lab2" style="margin-top:0">Modifier la dépense</p>':''}<div class="seg ekind">${[['exp','Dépense'],['inc','Revenu'],['epa','Épargne / invest']].map(([v,l])=>`<button data-ek="${v}" class="${k===v?'on':''}">${l}</button>`).join('')}</div>
-  <div class="eamt"><input type="number" id="ea" inputmode="decimal" step="0.01" min="0" placeholder="0,00" value="${EXF.amount??''}"><div class="seg">${['EUR','SGD'].map(c=>`<button data-ec="${c}" class="${EXF.cur===c?'on':''}">${c==='EUR'?'€':'S$'}</button>`).join('')}</div></div>
+  <div class="eamt"><input type="number" id="ea" inputmode="decimal" step="0.01" min="0" placeholder="0,00" value="${EXF.amount??''}"><div class="seg">${Object.keys(CURS).map(c=>`<button data-ec="${c}" class="${EXF.cur===c?'on':''}">${CURS[c]}</button>`).join('')}</div></div>
   <div class="lab2">Catégorie</div><div class="chips">${cats.map(c=>`<button class="chip${EXF.cat===c?' on':''}" data-ecat="${esc(c)}">${ic(c)} ${esc(c)}</button>`).join('')}</div>
   ${k==='exp'&&b?`<p class="note" style="margin:6px 0 0">${esc(EXF.cat)} ce mois : ${e0(spent)} / ${e0(b)} · ${spent>b?'<span class="neg">dépassé de '+e0(spent-b)+'</span>':'reste '+e0(b-spent)}</p>`:''}
   <div class="lab2">Compte</div><div class="chips">${ACCS.map(([v,l])=>`<button class="chip${EXF.acc===v?' on':''}" data-eacc="${v}">${l}</button>`).join('')}</div>
@@ -1588,7 +1588,7 @@ $('#expf').addEventListener('click',e=>{const t=e.target;const g=(a)=>t.closest(
   if(t.id==='eok'){const a=parseFloat(String($('#ea').value).replace(',','.'));if(!a||a<=0){$('#ea').focus();$('#ea').classList.add('err');return}
     const x={id:EXF.editId||uid(),amount:a,cat:EXF.cat,desc:$('#eds').value.trim(),date:$('#edt').value||ISO(TODAY),acc:EXF.acc,cur:EXF.cur,kind:EXF.kind};snap();if(EXF.editId){const k=S.exp.findIndex(z=>z.id===EXF.editId);if(k>=0)S.exp[k]=Object.assign({},S.exp[k],x);else S.exp.push(x);EXF.editId=null}else S.exp.push(x);
     const P=pivot(),m=x.date.slice(0,7),b=bud()[x.cat]||0,sp=-((P[m]||{})[x.cat]||0);
-    expMsg=`✓ ${x.cur==='SGD'?'S$ '+a.toFixed(2):e2(a)} ${x.kind==='exp'?'dépensés':x.kind==='inc'?'reçus':'placés'} · ${x.cat}`+(x.kind==='exp'&&b?` — ${sp>b?'⚠️ budget dépassé de '+e0(sp-b):'reste '+e0(b-sp)+' ce mois'}`:'');
+    expMsg=`✓ ${x.cur!=='EUR'?(CURS[x.cur]||x.cur)+' '+a.toLocaleString('fr-FR')+' ≈ '+e2(a*(FXR[x.cur]||1)):e2(a)} ${x.kind==='exp'?'dépensés':x.kind==='inc'?'reçus':'placés'} · ${x.cat}`+(x.kind==='exp'&&b?` — ${sp>b?'⚠️ budget dépassé de '+e0(sp-b):'reste '+e0(b-sp)+' ce mois'}`:'');
     $('#ovExp').classList.remove('open');commit();toast(expMsg)}});
 function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=m;t.className='show';clearTimeout(t._h);t._h=setTimeout(()=>t.className='',4500)}
 
@@ -1641,14 +1641,14 @@ function refreshSec(){SEC.forEach((x,i)=>{x[2]=SEC0[i][2].slice()});Object.keys(
 refreshSec();
 const BUD0={'Abonnement':75,'Alimentaire':400,'Autre':100,'Divertissement':100,'HSE':50,'Logement':0,'RevPoints':50,'Shopping':100,'Sortie/verre':100,'Transport':150,'Vacances':350,'À détailler':0,'CT':150,'Livret A':586,'PEA':350,'Entrées diverses':0,'Interets':0,'Salaire':3761,'Cadeaux':200,'Projets':1000};
 const ACCN={ESP:'Espèces',AUT:'Autre compte',CA:'Crédit Agricole',LA:'Livret A',DBS:'DBS',REV:'Revolut',TRC:'Trade Republic',TRP:'TR · PEA',TRT:'TR · CT',MAN:'Saisie'};
-const SGD=0.705;
+const SGD=0.705,FXR={EUR:1,SGD:0.705,KRW:0.000692,VND:0.0000335,IDR:0.000054,JPY:0.0058,MYR:0.205,USD:0.86,GBP:1.17},CURS={EUR:'€',SGD:'S$',KRW:'₩',VND:'₫',IDR:'Rp',JPY:'¥'};
 let TX=[],TXM={},DB=null,txState='';
 try{const c=JSON.parse(localStorage.getItem('g27tx')||'null');if(c){TXM=c;TX=Object.values(TXM).flat()}}catch(_){}
 const bud=()=>Object.assign({},BUD0,S.bud2||{});
 const tkey=r=>r._k||r[0]+'|'+r[2]+'|'+r[3]+'|'+String(r[1]).toUpperCase().replace(/[^A-Z]/g,'').slice(0,18);
 let REVMAX='';const revMax=()=>{REVMAX=TX.reduce((a,r)=>r[2]==='REV'&&r[0]>a?r[0]:a,'')};revMax();
 function subOf(r){const o=(S.txo||{})[tkey(r)];if(o)return o;if(r[4]==='À détailler'&&r[0]<=REVMAX)return 'Transfert C-C';return r[4]}
-function allRows(){const man=(S.exp||[]).map(x=>{const o=Math.abs(+x.amount||0)*(x.kind==='exp'||!x.kind?-1:1),m=+(o*(x.cur==='SGD'?SGD:1)).toFixed(2);return[x.date,x.desc||x.cat,x.acc||'MAN',m,SUBS.includes(x.cat)?x.cat:'Autre',x.cur||'EUR',o,0,x.id,1]});const D=S.txd||{},tx=Object.keys(D).length?TX.map(r=>{const k=tkey(r),nd=D[k];if(!nd)return r;const c=r.slice();c._k=k;c._d0=r[0];c[0]=nd;return c}):TX;return tx.concat(man)}
+function allRows(){const man=(S.exp||[]).map(x=>{const o=Math.abs(+x.amount||0)*(x.kind==='exp'||!x.kind?-1:1),m=+(o*(FXR[x.cur]||1)).toFixed(2);return[x.date,x.desc||x.cat,x.acc||'MAN',m,SUBS.includes(x.cat)?x.cat:'Autre',x.cur||'EUR',o,0,x.id,1]});const D=S.txd||{},tx=Object.keys(D).length?TX.map(r=>{const k=tkey(r),nd=D[k];if(!nd)return r;const c=r.slice();c._k=k;c._d0=r[0];c[0]=nd;return c}):TX;return tx.concat(man)}
 function pivot(){const P={},rows=allRows();for(const r of rows){const s=subOf(r);if(s==='Transfert C-C')continue;const m=r[0].slice(0,7);(P[m]=P[m]||{})[s]=((P[m]||{})[s]||0)+r[3]}return P}
 const MOS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const mlab=m=>MOS[+m.slice(5)-1]+' '+m.slice(2,4);
@@ -2244,8 +2244,36 @@ function ghMsg(){const c=ghCfg();if(!c||!c.t)return TT('Synchro automatique : pa
   return ghLast?TT('Synchro automatique · dernière à ','Auto sync · last at ')+new Date(ghLast).toLocaleTimeString(LANG==='en'?'en-GB':'fr-FR',{hour:'2-digit',minute:'2-digit'})+(new Date(ghLast).toDateString()!==new Date().toDateString()?' ('+new Date(ghLast).toLocaleDateString(LANG==='en'?'en-GB':'fr-FR')+')':''):TT('Synchro automatique activée.','Auto sync on.')}
 function ghShow(){const m=ghNeedJoin?TT('Cet appareil rejoint la synchro : choisis quelles données garder.','This device is joining sync: choose which data to keep.'):ghMsg();const jb=$('#ghJoin');if(jb)jb.innerHTML=ghNeedJoin?`<div class="acts"><button class="primary" id="ghJm">${TT('Fusionner : garder tout (recommandé)','Merge: keep everything (recommended)')}</button><button id="ghJc">${TT('Utiliser seulement les données déjà synchronisées','Use only the data already synced')}</button><button id="ghJl">${TT('Remplacer par celles de cet appareil','Replace with this device’s data')}</button></div>`:'';const a=$('#ghStat');if(a)a.textContent=m;const b=$('#syGh');if(b)b.textContent=m;const h=$('#hdSync');if(h){h.classList.toggle('ok',ghOn()&&!ghErr&&!!ghLast);h.title=m}syncUI()}
 function ghKick(delay){if(!ghOn())return;clearTimeout(ghT);ghT=setTimeout(()=>ghSync(),delay==null?4000:delay)}
+// ---------- Paiements Apple Pay → dossier inbox/ du dépôt privé (Raccourci iPhone) ----------
+function parseAmt(t){t=String(t||'').replace(/ | /g,' ').trim();let cur='EUR';
+  const M=[[/₩|KRW|원/,'KRW'],[/S\$|SGD/,'SGD'],[/₫|VND/,'VND'],[/Rp|IDR/,'IDR'],[/¥|JPY|円/,'JPY'],[/RM|MYR/,'MYR'],[/£|GBP/,'GBP'],[/US\$|USD|\$/,'USD'],[/€|EUR/,'EUR']];for(const[r,c]of M)if(r.test(t)){cur=c;break}
+  let n=t.replace(/[^0-9.,\-]/g,'');const neg=/^-/.test(n);n=n.replace(/-/g,'');const li=Math.max(n.lastIndexOf(','),n.lastIndexOf('.'));
+  if(li>=0){const dec=n.length-li-1,both=n.includes(',')&&n.includes('.');if(both||(dec>0&&dec<=2&&!['KRW','VND','IDR','JPY'].includes(cur)))n=n.slice(0,li).replace(/[.,]/g,'')+'.'+n.slice(li+1);else n=n.replace(/[.,]/g,'')}
+  const v=parseFloat(n);return{cur,v:isFinite(v)?Math.abs(v):null,neg}}
+function parseNotif(o){const ti=String(o.title||'').trim(),bo=String(o.body||o.subtitle||'').trim(),all=(ti+' · '+bo).replace(/ | /g,' ');
+  if(/re[çc]u|received|added|ajout[ée]|top.?up|recharg|virement (entrant|re[çc]u)|refund|rembours|cashback|refus[ée]|declined|[ée]chec|failed|insufficient|code|connexion|login/i.test(all))return null;
+  const m=all.match(/(?:US\$|S\$|RM|Rp|₩|€|£|¥|₫|\$|\b(?:SGD|EUR|KRW|USD|VND|IDR|JPY|MYR|GBP))\s?-?\d[\d.,\s]*\d|(?:US\$|S\$|RM|Rp|₩|€|£|¥|₫|\$)\s?\d|-?\d[\d.,\s]*\d?\s?(?:€|₩|₫|원|円|KRW|EUR|SGD|USD|VND|IDR|JPY|MYR|GBP)(?![A-Za-z])/);if(!m)return null;
+  let mer='';const k=all.match(/(?:\bat|\bchez|\bà|\bauprès de|\bin|\bto|\bpour)\s+([^·.,!\n]+?)(?:\s+(?:with|avec|using|sur|on)\b|[·.,!\n]|$)/i);
+  if(k)mer=k[1].trim();else if(ti&&!ti.includes(m[0]))mer=ti.replace(/^[^\p{L}\p{N}]+/u,'');return{amount:m[0],merchant:mer||o.app||'Paiement',card:o.card||o.app||''}}
+function guessCat(m,cur){m=String(m||'').toLowerCase();
+  const R=[[/grab|uber|taxi|bolt|gojek|metro|korail|sncf|ratp|transit|mrt|bus|t-money|tmoney|airline|air |airport|ferry|12go/,'Transport'],
+    [/gs25|cu |7-eleven|seven|family ?mart|lawson|emart|lotte mart|carrefour|monoprix|lidl|auchan|franprix|leclerc|intermarch|fairprice|cold storage|sheng siong|supermar|market|daiso|olive ?young/,'Alimentaire'],
+    [/starbucks|coffee|caf[eé]|bar |pub|beer|bakery|boulang/,'Sortie/verre'],[/apple\.com|netflix|spotify|youtube|icloud|google|disney|claude|anthropic|openai/,'Abonnement']];
+  for(const[r,c]of R)if(r.test(m+' '))return c;return!['EUR','SGD'].includes(cur)?'Vacances':/store|shop|boutique|zara|uniqlo|h&m|amazon/.test(m)?'Shopping':'Autre'}
+function guessAcc(c){c=String(c||'').toLowerCase();return/revolut/.test(c)?'REV':/dbs|posb/.test(c)?'DBS':/cr[ée]dit agricole|\bca\b|mastercard ca/.test(c)?'CA':/trade ?republic/.test(c)?'TRC':'AUT'}
+let inboxDel=[];
+async function ghInbox(){try{const r=await ghReq('inbox');if(r.status===404||!r.ok)return 0;const list=(await r.json()).filter(f=>f.type==='file'&&/\.json$/.test(f.name));let n=0;
+  for(const f of list.slice(0,40)){const id='ap'+f.name.replace(/\.json$/,'').replace(/[^A-Za-z0-9]/g,'').slice(-24);
+    if(!(S.exp||[]).some(x=>x.id===id)){let o=null;try{o=(await ghGet('inbox/'+f.name)).data}catch(_){}
+      if(o&&!o.amount&&(o.title||o.body)){const q=parseNotif(o);o=q?Object.assign({date:o.date},q):null}
+      if(o){const a=parseAmt(o.amount);if(a.v){const cur=FXR[a.cur]?a.cur:'EUR',keep=cur==='EUR'||cur==='SGD'||CURS[cur];
+        const dt=/^\d{4}-\d{2}-\d{2}/.test(o.date||'')?o.date.slice(0,10):ISO(TODAY);S.exp=S.exp||[];
+        S.exp.push({id,amount:keep?a.v:+(a.v*(FXR[cur]||1)).toFixed(2),cat:guessCat(o.merchant,cur),desc:String(o.merchant||'Apple Pay').slice(0,80),date:dt,acc:guessAcc(o.card),cur:keep?cur:'EUR',kind:a.neg?'inc':'exp',src:'wallet',at:Date.now()});n++}}}
+    inboxDel.push(f)}
+  if(n){try{localStorage.setItem('g27state',JSON.stringify(S))}catch(_){}toast(`📲 ${n} ${TT(n>1?'paiements Apple Pay ajoutés':'paiement Apple Pay ajouté',n>1?'Apple Pay payments added':'Apple Pay payment added')}`);if(['exp','bud','today'].includes(view))rv()}return n}catch(_){return 0}}
+async function ghInboxClean(){const L=inboxDel;inboxDel=[];for(const f of L){try{await ghReq('inbox/'+f.name,{method:'DELETE',body:JSON.stringify({message:'Horizon · dépense importée',sha:f.sha}),headers:{'Content-Type':'application/json'}})}catch(_){}}}
 async function ghSync(manual){if(!ghOn())return false;if(!navigator.onLine){ghShow();return false}if(ghBusy){ghAgain=true;return false}ghBusy=true;let ok=false;
-  try{for(let attempt=0;attempt<3;attempt++){
+  try{await ghInbox();for(let attempt=0;attempt<3;attempt++){
     const [rs,rt]=await Promise.all([ghGet('state.json'),ghGet('tx.json')]);const base=ghBase();
     const lmt=+localStorage.getItem(GHM)||0,rmt=rs.data&&rs.data.mt||0,lNew=lmt>=rmt;
     const RS=rs.data&&rs.data.S?migrate(rs.data.S):null,RT=rt.data&&rt.data.txm||null;
@@ -2264,7 +2292,7 @@ async function ghSync(manual){if(!ghOn())return false;if(!navigator.onLine){ghSh
     ghSetBase(M,EQ(MT,base.T)?null:MT);ghLastJ=JSON.stringify(S);ghLast=Date.now();try{localStorage.setItem('g27ghAt',ghLast)}catch(_){}ghErr='';ok=true;break}
     if(!ok&&!ghNeedJoin)ghErr=TT('conflit répété, réessaie.','repeated conflict, try again.')}
   catch(e){const m=String(e&&e.message||e);ghErr=/ 401| 403/.test(m)?TT('clé refusée (vérifie la clé et ses droits « Contents »).','key refused (check the key and its “Contents” permission).'):/ 404/.test(m)?TT('dépôt introuvable (vérifie le nom).','repository not found (check the name).'):/Failed to fetch|NetworkError|Load failed/i.test(m)?(IN_CLAUDE?TT('GitHub n’est pas joignable depuis Claude ici.','GitHub can’t be reached from Claude here.'):TT('pas de connexion.','no connection.')):TT('erreur ','error ')+m}
-  ghBusy=false;ghShow();if(ok){ghWidget();phSync()}if(ghAgain){ghAgain=false;ghKick(1000)}return ok}
+  ghBusy=false;ghShow();if(ok){ghInboxClean();ghWidget();phSync()}else inboxDel=[];if(ghAgain){ghAgain=false;ghKick(1000)}return ok}
 // widget.json dans le dépôt privé : le widget Scriptable le lit tout seul
 async function ghWidget(){try{const d=widgetData(),k=JSON.stringify(Object.assign({},d,{at:0})),lk=localStorage.getItem('g27wdK'),lt=+localStorage.getItem('g27wdT')||0;
   if(k===lk&&Date.now()-lt<6*36e5)return;const r=await ghGet('widget.json');if(await ghPut('widget.json',d,r.sha)==='ok'){localStorage.setItem('g27wdK',k);localStorage.setItem('g27wdT',String(Date.now()))}}catch(_){}}
