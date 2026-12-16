@@ -40,6 +40,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .hcard .hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.hbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.hh{font-weight:700;display:flex;align-items:center;gap:6px}.hh .hset{margin-left:auto}.hrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.hrow .primary,.hrow .mini{flex:0 0 auto}.hok{color:#2e7d43;font-weight:700}.hlate{color:var(--red);font-weight:700}.hwarn{font-size:12.5px;color:var(--red);margin:8px 0 0}.hd7s{display:flex;gap:5px;align-items:center;margin-top:8px}.hd7{width:12px;height:12px;border-radius:50%;background:var(--line);display:inline-block}.hd7.ok{background:#3fae5a}.hd7.off{background:transparent;border:1px dashed var(--mute)}.hcfg{margin-top:10px;display:grid;gap:8px}.cups{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.cup{width:16px;height:20px;border:2px solid #4f8fbf;border-top:0;border-radius:0 0 5px 5px;display:inline-block}.cup.full{background:#8cbfdc}.hwbar{height:6px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}.hwbar span{display:block;height:6px;background:#4f8fbf}
 .jsep{margin:18px 4px 8px}.moods{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.mood{font-size:18px;padding:2px 6px}.mood.on{outline:2px solid var(--acc)}.jph{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.jth{position:relative;width:86px;height:86px;border-radius:10px;overflow:hidden;background:var(--line)}.jth img{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}.jth.miss::after{content:'📷';position:absolute;inset:0;display:grid;place-items:center;opacity:.5}.jth .mini{position:absolute;top:4px;right:4px;padding:0 6px;line-height:20px}.jadd{cursor:pointer}.jh{display:flex;align-items:center;gap:8px}.jh .mini{margin-left:auto}.jm{font-size:20px}.jt{margin-top:8px;line-height:1.55;white-space:normal}.jform textarea{width:100%;margin-top:8px}.phov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.85);display:grid;place-items:center;padding:16px}.phov img{max-width:100%;max-height:100%;border-radius:8px}
 .note2 .nq{display:block;white-space:normal;line-height:1.5}.note2 textarea{width:100%;margin-top:6px}
+.jtabs{display:flex;gap:4px;background:var(--line);padding:4px;border-radius:12px;margin:0 0 12px}.jtab{flex:1;border:0;background:none;border-radius:9px;padding:8px 6px;font:inherit;font-size:13.5px;font-weight:600;color:var(--mute);cursor:pointer}.jtab.on{background:var(--card,#fff);color:var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.08)}.lform textarea{width:100%;margin-top:8px}.lsearch{display:flex;align-items:center;gap:10px}.lsearch input{flex:1;min-width:0}.llist{margin:8px 0 0;padding-left:20px;line-height:1.55}.llist li.hit{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:4px}.lent .jh .note{margin-left:4px}
 </style>
 </head>
 <body>
@@ -611,7 +612,7 @@ w1:['https://www.ameli.fr','2027-01-11','Déclarer ton médecin traitant'],
 w4:['https://www.toastmasters.org/find-a-club','2027-08-25','Visiter un club en août (séance d’essai gratuite)']};
 function migrate(o){
   if(!o||!Array.isArray(o.items)||!Array.isArray(o.cats))return clone(DEF);
-  const fix=x=>{if(!x.health||typeof x.health!=='object')x.health={pill:{on:true,time:'21:00',type:'21',start:''},pillLog:{},water:{goal:2000,glass:250},waterLog:{}};if(!Array.isArray(x.journal))x.journal=[];if(!Array.isArray(x.todos))x.todos=[];if(!x.shift2V&&x.items&&TODAY<=N('2026-12-13')){x.shift2V=1;const r1=x.items.find(i=>i.id==='r1');
+  const fix=x=>{if(!x.health||typeof x.health!=='object')x.health={pill:{on:true,time:'21:00',type:'21',start:''},pillLog:{},water:{goal:2000,glass:250},waterLog:{}};if(!Array.isArray(x.journal))x.journal=[];if(!Array.isArray(x.learned))x.learned=[];if(!Array.isArray(x.todos))x.todos=[];if(!x.shift2V&&x.items&&TODAY<=N('2026-12-13')){x.shift2V=1;const r1=x.items.find(i=>i.id==='r1');
     // décalage du plan de 2 jours, reprise le samedi 12 déc. au matin (jalons et voyages inchangés)
     if(r1&&r1.start==='2026-12-09'){const S12=N('2026-12-12');for(const i of x.items){if(i.cat==='jal'||i.done)continue;let s=N(i.start)+2,e=N(i.end)+2;if(s<S12)s=S12;if(e<s)e=s;i.start=ISO(s);i.end=ISO(e)}
       x.sessions=(x.sessions||[]).filter(z=>!z.auto||z.done||N(z.date)<TODAY);x.planned=[]}}
@@ -1720,13 +1721,40 @@ let nBusy=false;
 function ctxSummary(){const pre=ISO(TODAY).slice(0,7),P=pivot(),pm=P[pre]||{},vcs=-SEC[0][2].reduce((a,s)=>a+(pm[s]||0),0),bt=SEC[0][2].reduce((a,s)=>a+(bud()[s]||0),0),ex=[{amount:vcs}];
   const act=S.items.filter(i=>i.cat!=='jal'&&!kids(i.id).length&&!i.done&&N(i.start)<=TODAY+30&&N(i.end)>=TODAY).map(i=>`${i.name} (${i.hpw} h/sem, jusqu'au ${i.end})`).slice(0,15).join('; ');
   return `Date : ${ISO(TODAY)}. Objectifs en cours : ${act}. Dépenses du mois : ${ex.reduce((a,x)=>a+x.amount,0).toFixed(0)} € sur un budget de ${bt} €. Patrimoine financier noté : ${S.pf.lines.reduce((a,x)=>a+(+x.value||0),0)} €.`}
+// ---------- onglets du Journal + sujets appris ----------
+let JTAB=(()=>{try{return localStorage.getItem('g27jtab')||'jb'}catch(_){return'jb'}})(),LED=null,LQ='';
+function jTabs(){const T=[['jb',TT('Journal de bord','Diary')],['notes',TT('Notes','Notes')],['learn',TT('Sujets appris','Things learned')]];
+  return`<div class="jtabs" role="tablist">${T.map(([k,n])=>`<button role="tab" class="jtab${JTAB===k?' on':''}" data-jtab="${k}" aria-selected="${JTAB===k}">${n}</button>`).join('')}</div>`}
+function renderLearned(){const L=(S.learned||[]).slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.at||0)-(a.at||0)),q=LQ.trim().toLowerCase(),ed=LED?L.find(x=>x.id===LED):null;
+  const cnt=L.reduce((a,x)=>a+x.t.split('\n').filter(l=>l.trim()).length,0);
+  let h=`<section class="card lform"><h3>${ed?TT('Modifier','Edit'):TT('J’ai appris aujourd’hui…','Today I learned…')}</h3>
+   <label class="f">${TT('Jour','Day')}<input type="date" id="lD" value="${esc(ed?ed.date:ISO(TODAY))}"></label>
+   <textarea id="lT" rows="4" placeholder="${TT('Un sujet par ligne. Ex. Notion : capitalisation financière','One topic per line. E.g. Concept: compound interest')}">${esc(ed?ed.t:'')}</textarea>
+   <div class="acts"><button class="primary" id="lOk">${TT('Enregistrer','Save')}</button>${ed?`<button id="lCancel">${TT('Annuler','Cancel')}</button><button class="danger" id="lDel">${TT('Supprimer','Delete')}</button>`:''}</div></section>
+   <div class="card lsearch"><input id="lQ" placeholder="${TT('Chercher un sujet…','Search a topic…')}" value="${esc(LQ)}" autocomplete="off"><span class="note">${cnt} ${TT('sujets','topics')} · ${L.length} ${TT('jours','days')}</span></div>`;
+  const F=L.filter(x=>x.id!==LED&&(!q||x.t.toLowerCase().includes(q)));
+  h+=F.map(x=>{const dt=new Date(N(x.date)*864e5),lines=x.t.split('\n').map(l=>l.trim()).filter(Boolean);
+    return`<section class="card lent"><div class="jh"><b>${JOURS[dt.getUTCDay()]} ${dt.getUTCDate()} ${MO[dt.getUTCMonth()]} ${dt.getUTCFullYear()}</b><span class="note">${lines.length}</span><button class="mini" data-led="${esc(x.id)}">${TT('Modifier','Edit')}</button></div>
+    <ul class="llist">${lines.map(l=>`<li${q&&l.toLowerCase().includes(q)?' class="hit"':''}>${esc(l)}${/\(à lire\)|à lire|to read/i.test(l)?' <span class="ptag">📖</span>':''}</li>`).join('')}</ul></section>`}).join('')||`<p class="note">${q?TT('Aucun sujet trouvé.','Nothing found.'):TT('Rien encore. Note ici ce que tu découvres chaque jour.','Nothing yet. Note what you discover each day.')}</p>`;
+  return h}
+$('#notesv').addEventListener('input',e=>{if(e.target.id!=='lQ')return;LQ=e.target.value;const pos=e.target.selectionStart;renderNotes();const n=$('#lQ');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}});
+$('#notesv').addEventListener('click',e=>{const t=e.target;let b;
+  if((b=t.closest('[data-jtab]'))){JTAB=b.dataset.jtab;try{localStorage.setItem('g27jtab',JTAB)}catch(_){}renderNotes();return}
+  if((b=t.closest('[data-led]'))){LED=b.dataset.led;renderNotes();const x=$('#lT');if(x){x.focus();x.scrollIntoView({block:'center'})}return}
+  if(t.id==='lCancel'){LED=null;renderNotes();return}
+  if(t.id==='lDel'){if(!confirmDel(t))return;snap();S.learned=S.learned.filter(x=>x.id!==LED);LED=null;commit();return}
+  if(t.id==='lOk'){const v=$('#lT').value.split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').trim(),d=$('#lD').value||ISO(TODAY);if(!v){$('#lT').focus();return}snap();
+    if(LED){const x=S.learned.find(y=>y.id===LED);Object.assign(x,{date:d,t:v,at:Date.now()})}
+    else{const x=S.learned.find(y=>y.date===d);if(x){x.t=x.t+'\n'+v;x.at=Date.now()}else S.learned.push({id:uid(),date:d,t:v,at:Date.now()})}
+    LED=null;commit();return}
+});
 let NED=null;
 function renderNotes(){
-  let h=renderJournal()+`<h3 class="jsep">${TT('Notes & idées','Notes & ideas')}</h3><section class="card"><textarea id="nin" rows="5" placeholder="Écris une idée, une réflexion, une question…&#10;Ex. Comment économiser sur mon budget transport ? Comment caser plus de révisions en février ?"></textarea>
+  let h=jTabs()+(JTAB==='jb'?renderJournal():JTAB==='learn'?renderLearned():'')+(JTAB!=='notes'?'':`<section class="card"><textarea id="nin" rows="5" placeholder="Écris une idée, une réflexion, une question…&#10;Ex. Comment économiser sur mon budget transport ? Comment caser plus de révisions en février ?"></textarea>
   <div class="acts">${smp?`<button class="primary" id="ngen">${nBusy?'Claude réfléchit…':'Générer des idées ✨'}</button>`:''}<button id="nsave">Garder la note</button></div>
   <p class="note">${smp?'Claude reçoit ta note + un résumé de ton planning, ton budget du mois et ton patrimoine noté. Pas un conseil financier.':'Connexion à Claude indisponible ici : la note est gardée sans réponse.'}</p></section>
   ${S.notes.slice().reverse().map(n=>NED===n.id?`<section class="card note2"><div class="note">${new Date(n.at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${n.ed?' · '+TT('modifiée','edited'):''}</div><textarea id="neQ" rows="${Math.min(14,Math.max(4,(n.q.match(/\n/g)||[]).length+2))}">${esc(n.q)}</textarea>${n.a?`<label class="f">${TT('Réponse de Claude','Claude’s answer')}<textarea id="neA" rows="5">${esc(n.a)}</textarea></label>`:''}<div class="acts"><button class="primary" data-nok="${esc(n.id)}">${TT('Enregistrer','Save')}</button><button data-ncancel="1">${TT('Annuler','Cancel')}</button></div></section>`
-   :`<section class="card note2"><div class="note">${new Date(n.at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${n.ed?' · '+TT('modifiée','edited'):''}</div><b class="nq">${esc(n.q).replace(/\n/g,'<br>')}</b>${n.a?`<div class="qa">${esc(n.a).replace(/\n/g,'<br>')}</div>`:''}<div class="acts"><button class="mini" data-nedit="${esc(n.id)}">${TT('Modifier','Edit')}</button><button class="mini danger" data-ndel="${esc(n.id)}">Supprimer</button></div></section>`).join('')||'<p class="note">Pas encore de note.</p>'}`;
+   :`<section class="card note2"><div class="note">${new Date(n.at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${n.ed?' · '+TT('modifiée','edited'):''}</div><b class="nq">${esc(n.q).replace(/\n/g,'<br>')}</b>${n.a?`<div class="qa">${esc(n.a).replace(/\n/g,'<br>')}</div>`:''}<div class="acts"><button class="mini" data-nedit="${esc(n.id)}">${TT('Modifier','Edit')}</button><button class="mini danger" data-ndel="${esc(n.id)}">Supprimer</button></div></section>`).join('')||'<p class="note">Pas encore de note.</p>'}`);
   $('#notesv').innerHTML=h;panel();runChip();remBadge();fillPhotos($('#notesv'));
 }
 
