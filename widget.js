@@ -1,6 +1,6 @@
 // Horizon · code du widget (chargé automatiquement par le script « Horizon » dans Scriptable)
 module.exports = async function () {
-// Horizon · widget pour Scriptable (iPhone / iPad) · v6
+// Horizon · widget pour Scriptable (iPhone / iPad) · v7
 // Choisis le contenu avec le champ « Parameter » du widget (appui long › Modifier le widget) :
 //   (vide) ou jour   → la journée, à venir, budget
 //   semaine          → les 7 prochains jours
@@ -12,6 +12,7 @@ module.exports = async function () {
 //   todo             → rendez-vous du jour + à faire (to-do Horizon, créneaux, Rappels iOS) + budget
 //   planning         → grandes étapes sur 4 mois (mini-Gantt, idéal en grand)
 //   annee            → grandes étapes sur 12 mois
+//   sante            → pilule, eau, pas, sommeil, humeur (7 derniers jours en moyen/grand)
 // Se met à jour tout seul : lit widget.json dans ton dépôt GitHub privé (écrit par Horizon à chaque synchro).
 // 1re fois : lance le script dans l’app Scriptable et colle ta clé GitHub (la même que dans Horizon).
 // Elle reste dans le trousseau de l’appareil. Hors ligne : dernière copie gardée sur l’appareil.
@@ -414,6 +415,46 @@ async function modeTodo() {
     }
   }
 }
+function minibars(parent, vals, goal, color, W, H) {
+  const ctx = new DrawContext(); ctx.size = new Size(W, H); ctx.opaque = false; ctx.respectScreenScale = true;
+  const n = vals.length, gap = 3, bw = (W - gap * (n - 1)) / n, mx = Math.max(goal || 0, ...vals, 1);
+  vals.forEach((v, i) => { const h = Math.max(v ? 3 : 1.5, (H - 2) * v / mx); const p = new Path(); p.addRoundedRect(new Rect(i * (bw + gap), H - h, bw, h), 2, 2); ctx.addPath(p); ctx.setFillColor(new Color(color, i === n - 1 ? 1 : 0.55)); ctx.fillPath(); });
+  if (goal) { ctx.setFillColor(new Color("#8a817c", 0.6)); const y = H - (H - 2) * goal / mx; for (let x = 0; x < W; x += 6) ctx.fillRect(new Rect(x, y, 3, 1)); }
+  const im = parent.addImage(ctx.getImage()); im.imageSize = new Size(W, H); return im;
+}
+function modeHealth() {
+  const h = data.health || {}, P = h.pill, Wt = h.water || { ml: 0, goal: 2000, d7: [] }, D = h.day || {};
+  header(T("Ma santé", "My health"), fmtDay(today));
+  w.addSpacer(6);
+  // pilule
+  if (P) {
+    const r = w.addStack(); r.centerAlignContent(); r.spacing = 6;
+    txt(r, "💊", 14);
+    if (P.pause) txt(r, T("Pause", "Break"), 13, C.mute, true);
+    else if (P.taken) txt(r, T("Prise ✓", "Taken ✓"), 13, new Color("#2f9e6a"), true);
+    else { const late = new Date().toTimeString().slice(0, 5) > P.time; txt(r, (late ? T("À prendre ! ", "Take it! ") : T("À ", "At ")) + P.time, 13, late ? C.red : C.ink, true); }
+    if (P.day && fam !== "small") txt(r, T("jour ", "day ") + P.day, 11, C.mute);
+    if (fam !== "small" && P.d7) { r.addSpacer(); for (const v of P.d7) dot(r, v === 1 ? "#5fa883" : v === -1 ? "#d8d0cc" : "#f0c9c9", 8); }
+    w.addSpacer(6);
+  }
+  // eau
+  const er = w.addStack(); er.centerAlignContent(); er.spacing = 6; txt(er, "💧", 14);
+  txt(er, (Wt.ml / 1000).toFixed(1).replace(".", ",") + " / " + (Wt.goal / 1000).toFixed(1).replace(".", ",") + " L", 13, Wt.ml >= Wt.goal ? new Color("#2f9e6a") : C.ink, true);
+  w.addSpacer(3);
+  bar(w, Wt.goal ? Wt.ml / Wt.goal : 0, new Color("#5b9bd5"), fam === "small" ? 120 : BW * 2, 7);
+  if (fam === "small") { if (D.steps) { w.addSpacer(5); txt(w, "👟 " + D.steps.toLocaleString("fr-FR") + T(" pas", " steps"), 12, C.ink); } return; }
+  w.addSpacer(8);
+  const g = w.addStack(); g.spacing = 16;
+  for (const [ic, v, u] of [["👟", D.steps ? D.steps.toLocaleString("fr-FR") : "—", T("pas", "steps")], ["😴", D.sleep ? String(D.sleep).replace(".", ",") + " h" : "—", T("sommeil", "sleep")], ["⚡", D.energy ? D.energy + "/5" : "—", T("énergie", "energy")], ["", (h.mood || []).slice(-1)[0] || "—", T("humeur", "mood")]]) {
+    const c = g.addStack(); c.layoutVertically(); txt(c, (ic ? ic + " " : "") + v, 13, C.ink, true); txt(c, u, 10, C.mute);
+  }
+  if (fam === "medium") return;
+  w.addSpacer(10);
+  const rows = [[T("Eau · 7 jours", "Water · 7 days"), Wt.d7 || [], Wt.goal, "#5b9bd5"], [T("Pas · 7 jours", "Steps · 7 days"), h.steps7 || [], 8000, "#c9727b"], [T("Sommeil · 7 jours", "Sleep · 7 days"), h.sleep7 || [], 7, "#8f7cc9"]];
+  for (const [t, v, goal, c] of rows) { if (!v.some((x) => x)) continue; txt(w, t, 10, C.mute, true); w.addSpacer(2); minibars(w, v, goal, c, fam === "extraLarge" ? 640 : 300, 26); w.addSpacer(6); }
+  if ((h.mood || []).length) { txt(w, T("Humeur · 7 jours", "Mood · 7 days"), 10, C.mute, true); txt(w, h.mood.join("  "), 14, C.ink); }
+}
+
 if (!data) {
   header("Horizon", "");
   txt(w, T("Pas encore de données. Ouvre ce script une fois dans l’app Scriptable pour coller ta clé GitHub, puis ouvre Horizon.",
@@ -427,6 +468,7 @@ if (!data) {
 } else if (MODE.startsWith("plan") || MODE === "gantt") { modePlan(4); footer();
 } else if (MODE.startsWith("ann") || MODE === "year") { modePlan(12); footer();
 } else if (MODE.startsWith("voy") || MODE === "travel") { modeTravel(); footer();
+} else if (MODE.startsWith("san") || MODE.startsWith("heal") || MODE === "health") { modeHealth(); footer();
 } else {
   const todayList = (data.days[today] || []).filter((x) => !x.ok || fam !== "small");
   const mins = (data.days[today] || []).filter((x) => !x.ev).reduce((a, x) => a + x.d, 0);
