@@ -37,6 +37,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .dfold summary{cursor:pointer;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;list-style:none}.dfold summary::-webkit-details-marker{display:none}.dfold[open] summary{margin-bottom:8px}.dit{border-top:1px solid var(--line);padding:10px 0}.dih{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.dih small{color:var(--mute);width:100%;padding-left:18px}.dnw{color:var(--acc);font-weight:700}.dih b{flex:1;min-width:0}@media (max-width:480px){#nav .tb{font-size:9px!important;letter-spacing:-.02em;min-width:0!important;padding-left:0!important;padding-right:0!important}#nav .tb svg{width:21px;height:21px}#docsv .rsi small{display:block;margin-left:0}}.dsub{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:8px 0 2px 18px}.dit .rsi{margin-left:18px}.dit .mini{margin:8px 0 0 18px}#docQ{width:100%}#docsv .rsi small{color:var(--mute);margin-left:6px}
 .docbtn{display:flex;align-items:center;gap:8px;margin:6px 0 10px}.docmini{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:12px}h3.ph{display:flex;align-items:center;gap:6px}.dit.flash{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:10px;transition:background .6s}.dit{scroll-margin-top:90px}
 #docsv .rsi{flex-wrap:wrap;align-items:center}#docsv .rsi small{flex-basis:100%;margin:0 0 2px 24px!important;display:block}.ptag{font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:6px;background:var(--line);color:var(--mute)}.ptag.fr{background:color-mix(in srgb,#3fae5a 18%,transparent);color:#2e7d43}
+.hcard .hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.hbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.hh{font-weight:700;display:flex;align-items:center;gap:6px}.hh .hset{margin-left:auto}.hrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.hrow .primary,.hrow .mini{flex:0 0 auto}.hok{color:#2e7d43;font-weight:700}.hlate{color:var(--red);font-weight:700}.hwarn{font-size:12.5px;color:var(--red);margin:8px 0 0}.hd7s{display:flex;gap:5px;align-items:center;margin-top:8px}.hd7{width:12px;height:12px;border-radius:50%;background:var(--line);display:inline-block}.hd7.ok{background:#3fae5a}.hd7.off{background:transparent;border:1px dashed var(--mute)}.hcfg{margin-top:10px;display:grid;gap:8px}.cups{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.cup{width:16px;height:20px;border:2px solid #4f8fbf;border-top:0;border-radius:0 0 5px 5px;display:inline-block}.cup.full{background:#8cbfdc}.hwbar{height:6px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}.hwbar span{display:block;height:6px;background:#4f8fbf}
+.jsep{margin:18px 4px 8px}.moods{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.mood{font-size:18px;padding:2px 6px}.mood.on{outline:2px solid var(--acc)}.jph{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.jth{position:relative;width:86px;height:86px;border-radius:10px;overflow:hidden;background:var(--line)}.jth img{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}.jth.miss::after{content:'📷';position:absolute;inset:0;display:grid;place-items:center;opacity:.5}.jth .mini{position:absolute;top:4px;right:4px;padding:0 6px;line-height:20px}.jadd{cursor:pointer}.jh{display:flex;align-items:center;gap:8px}.jh .mini{margin-left:auto}.jm{font-size:20px}.jt{margin-top:8px;line-height:1.55;white-space:normal}.jform textarea{width:100%;margin-top:8px}.phov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.85);display:grid;place-items:center;padding:16px}.phov img{max-width:100%;max-height:100%;border-radius:8px}
 </style>
 </head>
 <body>
@@ -83,7 +85,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <button class="tb" data-tab="docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Documents</button>
   <button class="tb" data-tab="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progrès</button>
   <button class="tb" data-tab="money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M2 10h20M16 15h2M6 6l9-3 2 3"/></svg>Argent</button>
-  <button class="tb" data-tab="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Notes</button>
+  <button class="tb" data-tab="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Journal</button>
   <button class="tb" data-tab="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
   <div class="foot" id="navfoot"></div>
 </nav>
@@ -608,7 +610,7 @@ w1:['https://www.ameli.fr','2027-01-11','Déclarer ton médecin traitant'],
 w4:['https://www.toastmasters.org/find-a-club','2027-08-25','Visiter un club en août (séance d’essai gratuite)']};
 function migrate(o){
   if(!o||!Array.isArray(o.items)||!Array.isArray(o.cats))return clone(DEF);
-  const fix=x=>{if(!Array.isArray(x.todos))x.todos=[];if(!x.shift2V&&x.items&&TODAY<=N('2026-12-13')){x.shift2V=1;const r1=x.items.find(i=>i.id==='r1');
+  const fix=x=>{if(!x.health||typeof x.health!=='object')x.health={pill:{on:true,time:'21:00',type:'21',start:''},pillLog:{},water:{goal:2000,glass:250},waterLog:{}};if(!Array.isArray(x.journal))x.journal=[];if(!Array.isArray(x.todos))x.todos=[];if(!x.shift2V&&x.items&&TODAY<=N('2026-12-13')){x.shift2V=1;const r1=x.items.find(i=>i.id==='r1');
     // décalage du plan de 2 jours, reprise le samedi 12 déc. au matin (jalons et voyages inchangés)
     if(r1&&r1.start==='2026-12-09'){const S12=N('2026-12-12');for(const i of x.items){if(i.cat==='jal'||i.done)continue;let s=N(i.start)+2,e=N(i.end)+2;if(s<S12)s=S12;if(e<s)e=s;i.start=ISO(s);i.end=ISO(e)}
       x.sessions=(x.sessions||[]).filter(z=>!z.auto||z.done||N(z.date)<TODAY);x.planned=[]}}
@@ -952,6 +954,7 @@ function widgetData(){const out={v:1,at:new Date().toISOString(),lang:LANG,days:
   try{const C=S.cards||[],td=ISO(TODAY),ql=(S.quizLog||[]).filter(q=>ISO(Math.floor((q.at-new Date(q.at).getTimezoneOffset()*6e4)/864e5))===td);
     out.cards={total:C.length,rev:C.filter(c=>c.rev).length,boxes:[1,2,3,4,5].map(b=>C.filter(c=>(c.box||1)===b).length),today:ql.length,ok:ql.filter(q=>q.ok).length}}catch(_){}
   try{out.goals=S.items.filter(i=>i.cat!=='jal'&&!i.done&&!kids(i.id).length&&+i.hpw>0&&N(i.start)<=TODAY+7&&N(i.end)>=TODAY).map(i=>({n:i.name,c:i.color||(cat(i.cat)||{}).color||'#c9727b',p:Math.max(0,Math.round(100*(TODAY-N(i.start)+1)/(N(i.end)-N(i.start)+1))),h:+i.hpw,end:i.end})).sort((a,b)=>a.end<b.end?-1:1).slice(0,8)}catch(_){}
+  try{const H=S.health,iso=ISO(TODAY),pd=pillDay(iso);out.health={pill:H.pill.on?{time:H.pill.time,taken:!!H.pillLog[iso],pause:!!(pd&&!pd.active)}:null,water:{ml:H.waterLog[iso]||0,goal:H.water.goal||2000}}}catch(_){}
   try{out.todos=(S.todos||[]).filter(x=>!x.done&&(!x.d||x.d<=ISO(TODAY+13))).sort((a,b)=>(b.p?1:0)-(a.p?1:0)||(a.d||'9').localeCompare(b.d||'9')).slice(0,30).map(x=>({n:(x.p?'★ ':'')+x.t,d:x.d||'',t:x.tm||''}))}catch(_){}
   try{out.miles=S.items.filter(i=>i.cat==='jal'&&N(i.start)>=TODAY).sort((a,b)=>a.start<b.start?-1:1).slice(0,6).map(i=>({n:i.name,d:i.start,e:i.end}))}catch(_){}
   try{const lo=ISO(TODAY-31),hi=ISO(TODAY+400),ov=i=>i.end>=lo&&i.start<=hi;
@@ -1131,7 +1134,7 @@ function renderWeek(){
   panel();runChip();remBadge();
 }
 const TABOF={docs:'docs',today:'today',gantt:'plan',week:'plan',rev:'rev',prog:'prog',exp:'money',bud:'money',pf:'money',notes:'notes',set:'set'};
-const TITLES={docs:['Documents','Fiches PDF, cours, liens et vidéos, rangés par thème'],set:['Réglages','Langue, couleurs, affichage'],today:['Aujourd’hui','Ta journée, tes inscriptions, ta révision'],gantt:['Planning','Glisse ou étire les barres · poignée ⠿ pour changer de ligne · touche un nom pour l’éditer'],week:['Planning','Heure par heure · glisse un bloc, étire son bord bas'],rev:['Révisions','Réponds, compare, fais corriger, suis ton historique'],prog:['Progrès','Temps réel vs prévu, preuves obtenues'],exp:['Argent','Budget du mois, consommation et relevés'],bud:['Argent','Budget des formations et certifs'],pf:['Argent','Portefeuille et patrimoine'],notes:['Notes & idées','Écris, demande à Claude, garde les réponses']};
+const TITLES={docs:['Documents','Fiches PDF, cours, liens et vidéos, rangés par thème'],set:['Réglages','Langue, couleurs, affichage'],today:['Aujourd’hui','Ta journée, tes inscriptions, ta révision'],gantt:['Planning','Glisse ou étire les barres · poignée ⠿ pour changer de ligne · touche un nom pour l’éditer'],week:['Planning','Heure par heure · glisse un bloc, étire son bord bas'],rev:['Révisions','Réponds, compare, fais corriger, suis ton historique'],prog:['Progrès','Temps réel vs prévu, preuves obtenues'],exp:['Argent','Budget du mois, consommation et relevés'],bud:['Argent','Budget des formations et certifs'],pf:['Argent','Portefeuille et patrimoine'],notes:['Journal & notes','Tes pensées du jour, tes photos, tes idées']};
 function setView(v){view=v;try{localStorage.setItem('g27view',v)}catch(_){}
   const panes={docs:'#docsv',gantt:'#scroller',week:'#week',prog:'#prog',bud:'#bud',pf:'#pf',today:'#todayv',rev:'#revv',exp:'#expv',notes:'#notesv',set:'#setv'};
   for(const[k,sel2]of Object.entries(panes))$(sel2).hidden=k!==v;
@@ -1215,6 +1218,7 @@ function renderToday(){
   <div class="hs">Semaine : ${hm(wd)} faites sur ${hm(wp)} prévues · ${leaf.filter(i=>i.done).length}/${leaf.length} objectifs terminés</div></div>
   <div class="ring" style="--p:${wp?Math.round(wd/wp*100):0}"><span>${wp?Math.round(wd/wp*100):0} %</span></div></div>`;
   if(run)h+=`<div class="card run"><div><b>⏱ ${esc(run.name)}</b><span class="note">Chrono en cours · ${hm(realMin(run))}</span></div><button class="primary" id="tdStop">■ Arrêter</button></div>`;
+  h+=healthCard();
   h+=dayAgenda();
   h+=`<div class="grid2">${todoCard()}<section class="card"><h3>Créneaux du jour</h3>${ts.length?ts.map(x=>{const i=item(x.item);if(!i)return'';return`<div class="li"><span class="tm">${hhmm(x.start)}</span><span class="dot" style="background:${esc(colorOf(i))}"></span><span class="nm2${x.done?' dn':''}">${esc(i.name)}<small>${x.dur} min</small></span><button class="mini lnk" data-docgo="${esc(i.id)}" title="Documents" aria-label="Documents"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button><button class="mini" data-tgo="${esc(i.id)}" aria-label="Démarrer le chrono">▶</button><button class="mini${x.done?' on':''}" data-tdone="${esc(x.id)}" aria-label="Créneau fait">✓</button></div>`}).join(''):`<p class="note">Rien de prévu. Ouvre Planning → Semaine pour placer des créneaux.</p>`}</section>
   <section class="card"><h3>Inscriptions à faire <span class="note">· 45 prochains jours</span></h3>${regs.length?regs.map(i=>`<div class="li"><span class="dot" style="background:${esc(colorOf(i))}"></span><span class="nm2">${esc(i.name)}<small class="${N(i.regBy)<TODAY?'late':''}">avant le ${fmt(i.regBy)} · ${esc(i.regNote)}</small></span>${/^https:\/\//.test(i.link)?`<a class="mini btnlink" href="${esc(i.link)}" target="_blank" rel="noopener">S’inscrire ↗</a>`:''}<button class="mini" data-treg="${esc(i.id)}">Inscrite ✓</button></div>`).join(''):'<p class="note">Aucune inscription urgente.</p>'}</section>
@@ -1301,6 +1305,63 @@ function renderDocs(){const q=DQ.trim().toLowerCase(),iso=ISO(TODAY);
   $('#docsv').innerHTML=h}
 $('#docsv').addEventListener('input',e=>{if(e.target.id==='docQ'){DQ=e.target.value;const pos=e.target.selectionStart;renderDocs();const n=$('#docQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}});
 $('#docsv').addEventListener('click',e=>{const b=e.target.closest('[data-dgo]');if(!b)return;const id=b.dataset.dgo;setView('gantt');sel=id;selCat=null;rv()});
+// ---------- suivi pilule + eau ----------
+let HSET=false;
+const PILLT={'21':[21,7],'24':[24,4],'28':[28,0],'cont':[1,0]};
+function pillDay(iso){const P=S.health.pill;if(!P.start)return null;const [a,b]=PILLT[P.type]||[21,7],L=a+b,d=((N(iso)-N(P.start))%L+L)%L;return{d:d+1,L,active:P.type==='cont'||d<a,a,b}}
+function nowHM(){const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')}
+function healthCard(){const H=S.health,P=H.pill,iso=ISO(TODAY),taken=H.pillLog[iso],pd=pillDay(iso),W=H.waterLog[iso]||0,goal=H.water.goal||2000,gl=H.water.glass||250;
+  const yd=ISO(TODAY-1),ypd=pillDay(yd),missY=P.on&&!H.pillLog[yd]&&(!ypd||ypd.active)&&(!P.start||yd>=P.start)&&Object.keys(H.pillLog).some(k=>k<yd);
+  const late=P.on&&!taken&&(!pd||pd.active)&&nowHM()>P.time;
+  let pill='';
+  if(P.on){const st=taken?`<span class="hok">✓ ${TT('Prise à','Taken at')} ${new Date(taken).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span>`:pd&&!pd.active?`<span class="note">${TT('Pause','Break')} · ${TT('jour','day')} ${pd.d-pd.a}/${pd.b}</span>`:`<span class="${late?'hlate':'note'}">${late?TT('En retard · prévue à ','Late · due at ')+P.time:TT('À prendre à ','Due at ')+P.time}</span>`;
+    const dots=[...Array(7)].map((_,k)=>{const dd=ISO(TODAY-6+k),q=pillDay(dd),ok=H.pillLog[dd],off=q&&!q.active;return`<i class="hd7${ok?' ok':off?' off':''}" title="${fmt(dd)}"></i>`}).join('');
+    pill=`<div class="hbox"><div class="hh">💊 ${TT('Pilule','Pill')}${pd?` <span class="note">· ${pd.active?TT('jour','day')+' '+pd.d+'/'+pd.a:''}</span>`:''}<button class="mini hset" id="hpSet" aria-label="${TT('Réglages','Settings')}">⚙</button></div>
+     <div class="hrow">${st}${(!pd||pd.active)?`<button class="${taken?'mini':'primary'}" data-pill="1">${taken?TT('Annuler','Undo'):TT('Prise ✓','Taken ✓')}</button>`:''}</div>
+     <div class="hd7s">${dots}<span class="note">7 ${TT('jours','days')}</span></div>
+     ${missY?`<p class="hwarn">${TT('Pilule d’hier non cochée. Si tu l’as oubliée, suis la notice de ta pilule ou demande à ton pharmacien.','Yesterday’s pill not ticked. If you missed it, follow your pill leaflet or ask a pharmacist.')} <button class="mini" data-pilly="1">${TT('Je l’avais prise','I took it')}</button></p>`:''}
+     ${HSET?`<div class="hcfg"><label class="f">${TT('Heure','Time')}<input type="time" id="hpT" value="${esc(P.time)}"></label><label class="f">${TT('Plaquette','Pack')}<select id="hpY"><option value="21"${P.type==='21'?' selected':''}>21 + 7 ${TT('jours de pause','break days')}</option><option value="24"${P.type==='24'?' selected':''}>24 + 4</option><option value="28"${P.type==='28'?' selected':''}>28 ${TT('(sans pause)','(no break)')}</option><option value="cont"${P.type==='cont'?' selected':''}>${TT('En continu','Continuous')}</option></select></label><label class="f">${TT('1er jour de la plaquette en cours','First day of current pack')}<input type="date" id="hpS" value="${esc(P.start||'')}"></label><label class="f">${TT('Eau : objectif (ml)','Water goal (ml)')}<input type="number" id="hwG" min="500" step="250" value="${goal}"></label><div class="acts"><button class="primary" id="hpOk">OK</button><button id="hpOff">${P.on?TT('Masquer la pilule','Hide pill'):TT('Afficher la pilule','Show pill')}</button></div></div>`:''}</div>`}
+  else if(HSET)pill=`<div class="hbox"><button id="hpOff">${TT('Afficher le suivi pilule','Show pill tracker')}</button></div>`;
+  const n=Math.max(Math.ceil(goal/gl),W/gl);
+  const cups=[...Array(Math.min(16,Math.ceil(n)))].map((_,k)=>`<i class="cup${(k+1)*gl<=W?' full':''}"></i>`).join('');
+  const water=`<div class="hbox"><div class="hh">💧 ${TT('Eau','Water')} <span class="note">· ${(W/1000).toLocaleString('fr-FR',{maximumFractionDigits:2})} / ${(goal/1000).toLocaleString('fr-FR',{maximumFractionDigits:2})} L</span>${P.on?'':'<button class="mini hset" id="hpSet" aria-label="⚙">⚙</button>'}</div>
+   <div class="cups">${cups}</div><div class="hrow"><button class="mini" data-wat="-1" aria-label="${TT('Enlever un verre','Remove a glass')}">−</button><button class="primary" data-wat="1">+ ${TT('1 verre','1 glass')} (${gl} ml)</button><button class="mini" data-wat="2">+ 500 ml</button></div>
+   <div class="hwbar"><span style="width:${Math.min(100,Math.round(W/goal*100))}%"></span></div></div>`;
+  return`<section class="card hcard"><h3>${TT('Ma journée','My day')}</h3><div class="hgrid">${pill}${water}</div></section>`}
+$('#todayv').addEventListener('click',e=>{const t=e.target,H=S.health,iso=ISO(TODAY);
+  if(t.closest('[data-pill]')){snap();if(H.pillLog[iso])delete H.pillLog[iso];else H.pillLog[iso]=Date.now();commit();return}
+  if(t.closest('[data-pilly]')){snap();H.pillLog[ISO(TODAY-1)]=Date.now();commit();return}
+  const w=t.closest('[data-wat]');if(w){const v=+w.dataset.wat,gl=H.water.glass||250;snap();H.waterLog[iso]=Math.max(0,(H.waterLog[iso]||0)+(v===2?500:v*gl));commit();return}
+  if(t.id==='hpSet'){HSET=!HSET;rv();return}
+  if(t.id==='hpOff'){snap();H.pill.on=!H.pill.on;commit();return}
+  if(t.id==='hpOk'){snap();H.pill.time=$('#hpT').value||'21:00';H.pill.type=$('#hpY').value;H.pill.start=$('#hpS').value||'';H.water.goal=Math.max(500,+$('#hwG').value||2000);HSET=false;commit();return}
+});
+// ---------- journal : pensées + photos ----------
+let JED=null,JPH=[];const PHM=new Map();let PHDB=null;
+function phDB(){if(PHDB)return PHDB;PHDB=new Promise(res=>{try{const r=indexedDB.open('horizon-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(_){res(null)}});return PHDB}
+async function phPut(id,data){PHM.set(id,data);const db=await phDB();if(!db)return;try{db.transaction('p','readwrite').objectStore('p').put(data,id)}catch(_){}}
+async function phGet(id){if(PHM.has(id))return PHM.get(id);const db=await phDB();if(db){const v=await new Promise(res=>{try{const q=db.transaction('p').objectStore('p').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(_){res(null)}});if(v){PHM.set(id,v);return v}}
+  if(typeof ghOn==='function'&&ghOn()&&navigator.onLine){try{const r=await ghReq('photos/'+id+'.jpg',{headers:{Accept:'application/vnd.github.raw+json'}});if(r.ok){const b=await r.blob();const u=await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(b)});const d=String(u).replace(/^data:[^;]*;/,'data:image/jpeg;');await phPut(id,d);phMark(id);return d}}catch(_){}}return null}
+function phUp(){try{return new Set(JSON.parse(localStorage.getItem('g27phUp')||'[]'))}catch(_){return new Set()}}
+function phMark(id){const s=phUp();s.add(id);try{localStorage.setItem('g27phUp',JSON.stringify([...s]))}catch(_){}}
+async function phSync(){if(typeof ghOn!=='function'||!ghOn()||!navigator.onLine)return;const up=phUp();
+  for(const j of S.journal||[])for(const id of j.ph||[]){if(up.has(id))continue;const d=PHM.get(id)||await (async()=>{const db=await phDB();if(!db)return null;return await new Promise(res=>{try{const q=db.transaction('p').objectStore('p').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(_){res(null)}})})();if(!d)continue;
+    try{const body={message:'Horizon · photo du journal ('+ghDev()+')',content:String(d).split(',')[1]};const r=await ghReq('photos/'+id+'.jpg',{method:'PUT',body:JSON.stringify(body),headers:{'Content-Type':'application/json'}});if(r.ok||r.status===422)phMark(id)}catch(_){}}}
+function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const M=1600,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',0.75))};im.src=fr.result};fr.readAsDataURL(file)})}
+const MOODS=['😄','🙂','😐','😔','😢','😡','😴','🥰'];
+function jForm(j){const d=j||{date:ISO(TODAY),t:'',m:'',ph:[]};
+  return`<section class="card jform"><h3>${j?TT('Modifier la page','Edit entry'):TT('Écrire dans mon journal','Write in my journal')}</h3>
+   <div class="two"><label class="f">${TT('Jour','Day')}<input type="date" id="jD" value="${esc(d.date)}"></label><div class="f"><span>${TT('Humeur','Mood')}</span><div class="moods">${MOODS.map(m=>`<button class="mini mood${d.m===m?' on':''}" data-mood="${m}">${m}</button>`).join('')}</div></div></div>
+   <textarea id="jT" rows="6" placeholder="${TT('Ce que j’ai vécu, ressenti, appris aujourd’hui…','What I lived, felt, learned today…')}">${esc(d.t)}</textarea>
+   <div class="jph" id="jPh">${JPH.map(id=>`<div class="jth" data-phid="${esc(id)}"><img alt=""><button class="mini" data-phx="${esc(id)}" aria-label="${TT('Retirer','Remove')}">×</button></div>`).join('')}</div>
+   <div class="acts"><label class="btn jadd">📷 ${TT('Ajouter des photos','Add photos')}<input type="file" id="jF" accept="image/*" multiple hidden></label><button class="primary" id="jOk">${TT('Enregistrer','Save')}</button>${j?`<button id="jCancel">${TT('Annuler','Cancel')}</button><button class="danger" id="jDel">${TT('Supprimer','Delete')}</button>`:''}</div>
+   <p class="note">${TT('Les photos sont réduites et gardées sur l’appareil, puis copiées dans ton dépôt privé pour la synchro.','Photos are resized, kept on the device, then copied to your private repo for sync.')}</p></section>`}
+let JM={};
+function jEntryHTML(j){const dt=new Date(N(j.date)*864e5);return`<section class="card jent"><div class="jh"><b>${JOURS[dt.getUTCDay()]} ${dt.getUTCDate()} ${MO[dt.getUTCMonth()]} ${dt.getUTCFullYear()}</b>${j.m?`<span class="jm">${j.m}</span>`:''}<button class="mini" data-jed="${esc(j.id)}">${TT('Modifier','Edit')}</button></div>
+  ${j.t?`<div class="jt">${esc(j.t).replace(/\n/g,'<br>')}</div>`:''}${(j.ph||[]).length?`<div class="jph">${j.ph.map(id=>`<div class="jth" data-phid="${esc(id)}" data-phview="${esc(id)}"><img alt=""></div>`).join('')}</div>`:''}</section>`}
+function renderJournal(){const L=(S.journal||[]).slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.at||0)-(a.at||0));const ed=JED?L.find(j=>j.id===JED):null;
+  return`<div class="jwrap">${jForm(ed)}${L.length?L.filter(j=>j.id!==JED).map(jEntryHTML).join(''):`<p class="note">${TT('Ton journal est vide. Écris ta première page ci-dessus.','Your journal is empty. Write your first entry above.')}</p>`}</div>`}
+function fillPhotos(root){(root||document).querySelectorAll('[data-phid]').forEach(async el=>{const im=el.querySelector('img');if(!im||im.src)return;const d=await phGet(el.dataset.phid);if(d)im.src=d;else el.classList.add('miss')})}
 // ---------- to-do list ----------
 let TDO={edit:null,later:false,done:false};
 function todoRow(x){const iso=ISO(TODAY),late=x.d&&x.d<iso&&!x.done;
@@ -1659,12 +1720,29 @@ function ctxSummary(){const pre=ISO(TODAY).slice(0,7),P=pivot(),pm=P[pre]||{},vc
   const act=S.items.filter(i=>i.cat!=='jal'&&!kids(i.id).length&&!i.done&&N(i.start)<=TODAY+30&&N(i.end)>=TODAY).map(i=>`${i.name} (${i.hpw} h/sem, jusqu'au ${i.end})`).slice(0,15).join('; ');
   return `Date : ${ISO(TODAY)}. Objectifs en cours : ${act}. Dépenses du mois : ${ex.reduce((a,x)=>a+x.amount,0).toFixed(0)} € sur un budget de ${bt} €. Patrimoine financier noté : ${S.pf.lines.reduce((a,x)=>a+(+x.value||0),0)} €.`}
 function renderNotes(){
-  let h=`<section class="card"><textarea id="nin" rows="5" placeholder="Écris une idée, une réflexion, une question…&#10;Ex. Comment économiser sur mon budget transport ? Comment caser plus de révisions en février ?"></textarea>
+  let h=renderJournal()+`<h3 class="jsep">${TT('Notes & idées','Notes & ideas')}</h3><section class="card"><textarea id="nin" rows="5" placeholder="Écris une idée, une réflexion, une question…&#10;Ex. Comment économiser sur mon budget transport ? Comment caser plus de révisions en février ?"></textarea>
   <div class="acts">${smp?`<button class="primary" id="ngen">${nBusy?'Claude réfléchit…':'Générer des idées ✨'}</button>`:''}<button id="nsave">Garder la note</button></div>
   <p class="note">${smp?'Claude reçoit ta note + un résumé de ton planning, ton budget du mois et ton patrimoine noté. Pas un conseil financier.':'Connexion à Claude indisponible ici : la note est gardée sans réponse.'}</p></section>
   ${S.notes.slice().reverse().map(n=>`<section class="card note2"><div class="note">${new Date(n.at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div><b>${esc(n.q)}</b>${n.a?`<div class="qa">${esc(n.a).replace(/\n/g,'<br>')}</div>`:''}<div class="acts"><button class="mini danger" data-ndel="${esc(n.id)}">Supprimer</button></div></section>`).join('')||'<p class="note">Pas encore de note.</p>'}`;
-  $('#notesv').innerHTML=h;panel();runChip();remBadge();
+  $('#notesv').innerHTML=h;panel();runChip();remBadge();fillPhotos($('#notesv'));
 }
+
+let JMOOD=null;
+$('#notesv').addEventListener('change',async e=>{if(e.target.id!=='jF')return;const fs=[...e.target.files];for(const f of fs){try{const d=await shrink(f),id=uid()+uid();await phPut(id,d);JPH.push(id)}catch(_){}}
+  const keep={d:$('#jD').value,t:$('#jT').value};renderNotes();$('#jD').value=keep.d;$('#jT').value=keep.t;if(JMOOD)document.querySelectorAll('.mood').forEach(b=>b.classList.toggle('on',b.dataset.mood===JMOOD))});
+$('#notesv').addEventListener('click',e=>{const t=e.target;let b;
+  if((b=t.closest('[data-mood]'))){JMOOD=JMOOD===b.dataset.mood?'':b.dataset.mood;document.querySelectorAll('.mood').forEach(x=>x.classList.toggle('on',x.dataset.mood===JMOOD));return}
+  if((b=t.closest('[data-phx]'))){JPH=JPH.filter(x=>x!==b.dataset.phx);b.parentNode.remove();return}
+  if((b=t.closest('[data-phview]'))){const im=b.querySelector('img');if(im&&im.src){const o=document.createElement('div');o.className='phov';o.innerHTML=`<img src="${im.src}" alt="">`;o.onclick=()=>o.remove();document.body.appendChild(o)}return}
+  if((b=t.closest('[data-jed]'))){const j=S.journal.find(x=>x.id===b.dataset.jed);if(!j)return;JED=j.id;JPH=(j.ph||[]).slice();JMOOD=j.m||'';renderNotes();$('#notesv').scrollTop=0;window.scrollTo(0,0);return}
+  if(t.id==='jCancel'){JED=null;JPH=[];JMOOD=null;renderNotes();return}
+  if(t.id==='jDel'){if(!confirmDel(t))return;snap();S.journal=S.journal.filter(x=>x.id!==JED);JED=null;JPH=[];JMOOD=null;commit();return}
+  if(t.id==='jOk'){const txt=$('#jT').value.trim(),dt=$('#jD').value||ISO(TODAY);if(!txt&&!JPH.length){$('#jT').focus();return}snap();
+    if(JED){const j=S.journal.find(x=>x.id===JED);Object.assign(j,{date:dt,t:txt,m:JMOOD==null?j.m:JMOOD,ph:JPH.slice(),at:Date.now()})}
+    else S.journal.push({id:uid(),date:dt,t:txt,m:JMOOD||'',ph:JPH.slice(),at:Date.now()});
+    JED=null;JPH=[];JMOOD=null;commit();setTimeout(phSync,500);return}
+});
+function confirmDel(btn){if(btn.dataset.sure){return true}btn.dataset.sure='1';btn.textContent=TT('Confirmer ?','Confirm?');setTimeout(()=>{if(btn.isConnected){delete btn.dataset.sure;btn.textContent=TT('Supprimer','Delete')}},3000);return false}
 $('#notesv').addEventListener('click',async e=>{const t=e.target;
   if(t.id==='nsave'){const q=$('#nin').value.trim();if(!q)return;S.notes.push({id:uid(),q,a:'',at:Date.now()});save();renderNotes()}
   if(t.id==='ngen'&&smp&&!nBusy){const q=$('#nin').value.trim();if(!q)return;nBusy=true;const keep=q;renderNotes();$('#nin').value=keep;
@@ -1971,7 +2049,7 @@ async function ghSync(manual){if(!ghOn())return false;if(!navigator.onLine){ghSh
     ghSetBase(M,EQ(MT,base.T)?null:MT);ghLastJ=JSON.stringify(S);ghLast=Date.now();try{localStorage.setItem('g27ghAt',ghLast)}catch(_){}ghErr='';ok=true;break}
     if(!ok&&!ghNeedJoin)ghErr=TT('conflit répété, réessaie.','repeated conflict, try again.')}
   catch(e){const m=String(e&&e.message||e);ghErr=/ 401| 403/.test(m)?TT('clé refusée (vérifie la clé et ses droits « Contents »).','key refused (check the key and its “Contents” permission).'):/ 404/.test(m)?TT('dépôt introuvable (vérifie le nom).','repository not found (check the name).'):/Failed to fetch|NetworkError|Load failed/i.test(m)?(IN_CLAUDE?TT('GitHub n’est pas joignable depuis Claude ici.','GitHub can’t be reached from Claude here.'):TT('pas de connexion.','no connection.')):TT('erreur ','error ')+m}
-  ghBusy=false;ghShow();if(ok)ghWidget();if(ghAgain){ghAgain=false;ghKick(1000)}return ok}
+  ghBusy=false;ghShow();if(ok){ghWidget();phSync()}if(ghAgain){ghAgain=false;ghKick(1000)}return ok}
 // widget.json dans le dépôt privé : le widget Scriptable le lit tout seul
 async function ghWidget(){try{const d=widgetData(),k=JSON.stringify(Object.assign({},d,{at:0})),lk=localStorage.getItem('g27wdK'),lt=+localStorage.getItem('g27wdT')||0;
   if(k===lk&&Date.now()-lt<6*36e5)return;const r=await ghGet('widget.json');if(await ghPut('widget.json',d,r.sha)==='ok'){localStorage.setItem('g27wdK',k);localStorage.setItem('g27wdT',String(Date.now()))}}catch(_){}}
