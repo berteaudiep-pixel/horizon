@@ -2520,7 +2520,7 @@ let inboxDel=[];
 async function ghInbox(){try{const r=await ghReq('inbox');if(r.status===404||!r.ok)return 0;const list=(await r.json()).filter(f=>f.type==='file'&&/\.json$/.test(f.name));let n=0;
   for(const f of list.slice(0,40)){const id='ap'+f.name.replace(/\.json$/,'').replace(/[^A-Za-z0-9]/g,'').slice(-24);
     if(!(S.exp||[]).some(x=>x.id===id)){let o=null;try{o=(await ghGet('inbox/'+f.name)).data}catch(_){}
-      if(o&&o.kind==='health'){const dd=/^\d{4}-\d{2}-\d{2}/.test(o.date||'')?o.date.slice(0,10):ISO(TODAY);S.health.daily=S.health.daily||{};const cur=Object.assign({},S.health.daily[dd]||{}),st=Math.round(nz(o.steps)),sl=nz(o.sleep);if(st)cur.steps=st;if(sl)cur.sleep=+(sl>24?sl/60:sl).toFixed(1);S.health.daily[dd]=cur;o=null;n++}
+      if(o&&o.kind==='health'){const dd=/^\d{4}-\d{2}-\d{2}/.test(o.date||'')?o.date.slice(0,10):ISO(TODAY);S.health.daily=S.health.daily||{};const cur=Object.assign({},S.health.daily[dd]||{}),st=(v=>parseInt(String(v==null?'':v).replace(/[^\d.,]/g,'').replace(/[.,]\d{1,2}$/,'').replace(/[.,]/g,''),10)||0)(o.steps),sl=nz(o.sleep);if(st)cur.steps=st;if(sl)cur.sleep=+(sl>24?sl/60:sl).toFixed(1);S.health.daily[dd]=cur;o=null;n++}
       if(o&&!o.amount&&(o.title||o.body)){const q=parseNotif(o);o=q?Object.assign({date:o.date},q):null}
       if(o){const a=parseAmt(o.amount);if(a.v){const cur=FXR[a.cur]?a.cur:'EUR',keep=cur==='EUR'||cur==='SGD'||CURS[cur];
         const dt=/^\d{4}-\d{2}-\d{2}/.test(o.date||'')?o.date.slice(0,10):ISO(TODAY);S.exp=S.exp||[];
