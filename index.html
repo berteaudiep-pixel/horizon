@@ -1039,6 +1039,9 @@ $('#addItem').onclick=()=>{if(view!=='gantt')setView('gantt');addItem(sel&&item(
 $('#addCat').onclick=()=>{snap();const c={id:uid(),name:'Nouvelle catégorie',color:PAL[(S.cats.length*5)%60]};S.cats.push(c);selCat=c.id;sel=null;commit();setTimeout(()=>{const f=$('#cn');f&&f.select()},0)};
 $('#undo').onclick=()=>{if(!undoS.length)return;redoS.push(JSON.stringify(S));S=JSON.parse(undoS.pop());commit()};
 $('#redo').onclick=()=>{if(!redoS.length)return;undoS.push(JSON.stringify(S));S=JSON.parse(redoS.pop());commit()};
+addEventListener('keydown',e=>{const a=document.activeElement,typing=/INPUT|TEXTAREA|SELECT/.test(a&&a.tagName)||(a&&a.isContentEditable);if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&(e.key==='d'||e.key==='D'||e.key==='+')&&!document.querySelector('.ov.open')){e.preventDefault();openExp()}});
+if(/^#add/.test(location.hash)){setTimeout(()=>{openExp();try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}},900)}
+addEventListener('hashchange',()=>{if(/^#add/.test(location.hash)){openExp();try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}});
 addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();(e.shiftKey?$('#redo'):$('#undo')).click()}});
 const SC=$('#scroller');let extending=false;
 $('#zoom').oninput=e=>{const lw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lw'))||0,vw=SC.clientWidth-lw,v0=VLO+SC.scrollLeft/ppd,v1=v0+vw/ppd;
@@ -2515,7 +2518,7 @@ function guessCat(m,cur){m=String(m||'').toLowerCase();
     [/gs25|cu |7-eleven|seven|family ?mart|lawson|emart|lotte mart|carrefour|monoprix|lidl|auchan|franprix|leclerc|intermarch|fairprice|cold storage|sheng siong|supermar|market|daiso|olive ?young/,'Alimentaire'],
     [/starbucks|coffee|caf[eé]|bar |pub|beer|bakery|boulang/,'Sortie/verre'],[/apple\.com|netflix|spotify|youtube|icloud|google|disney|claude|anthropic|openai/,'Abonnement']];
   for(const[r,c]of R)if(r.test(m+' '))return c;return!['EUR','SGD'].includes(cur)?'Vacances':/store|shop|boutique|zara|uniqlo|h&m|amazon/.test(m)?'Shopping':'Autre'}
-function guessAcc(c){c=String(c||'').toLowerCase();return/revolut/.test(c)?'REV':/dbs|posb|digibank|paylah/.test(c)?'DBS':/cr[ée]dit agricole|ma banque|\bca\b|mastercard ca/.test(c)?'CA':/trade ?republic/.test(c)?'TRC':'AUT'}
+function guessAcc(c){c=String(c||'').toLowerCase();return/revolut/.test(c)?'REV':/dbs|posb|digibank|paylah/.test(c)?'DBS':/cr[ée]dit agricole|ma banque|\bca\b|mastercard ca/.test(c)?'CA':/trade ?republic/.test(c)?'TRC':/esp[eè]ces|cash|liquide/.test(c)?'ESP':'AUT'}
 let inboxDel=[];
 async function ghInbox(){try{const r=await ghReq('inbox');if(r.status===404||!r.ok)return 0;const list=(await r.json()).filter(f=>f.type==='file'&&/\.json$/.test(f.name));let n=0;
   for(const f of list.slice(0,40)){const id='ap'+f.name.replace(/\.json$/,'').replace(/[^A-Za-z0-9]/g,'').slice(-24);
@@ -2524,7 +2527,7 @@ async function ghInbox(){try{const r=await ghReq('inbox');if(r.status===404||!r.
       if(o&&!o.amount&&(o.title||o.body)){const q=parseNotif(o);o=q?Object.assign({date:o.date},q):null}
       if(o){const a=parseAmt(o.amount);if(a.v){const cur=FXR[a.cur]?a.cur:'EUR',keep=cur==='EUR'||cur==='SGD'||CURS[cur];
         const dt=/^\d{4}-\d{2}-\d{2}/.test(o.date||'')?o.date.slice(0,10):ISO(TODAY);S.exp=S.exp||[];
-        const amt=keep?a.v:+(a.v*(FXR[cur]||1)).toFixed(2),cu2=keep?cur:'EUR',fm=f.name.match(/(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)(\d\d)/),pt=fm?Date.UTC(+fm[1],fm[2]-1,+fm[3],+fm[4],+fm[5],+fm[6]):0;if(!(pt&&S.exp.some(x=>x.src==='wallet'&&x.pt&&x.cur===cu2&&Math.abs(x.amount-amt)<0.011&&Math.abs(x.pt-pt)<18e4)))S.exp.push({id,pt,amount:amt,cat:guessCat(o.merchant,cur),desc:String(o.merchant||'Apple Pay').slice(0,80),date:dt,acc:(g=>g==='AUT'&&!['EUR','SGD'].includes(cur)?'REV':g)(guessAcc(o.card)),cur:keep?cur:'EUR',kind:a.neg?'inc':'exp',src:'wallet',at:Date.now()});n++}}}
+        const amt=keep?a.v:+(a.v*(FXR[cur]||1)).toFixed(2),cu2=keep?cur:'EUR',fm=f.name.match(/(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)(\d\d)/),pt=fm?Date.UTC(+fm[1],fm[2]-1,+fm[3],+fm[4],+fm[5],+fm[6]):0;if(!(pt&&S.exp.some(x=>x.src==='wallet'&&x.pt&&x.cur===cu2&&Math.abs(x.amount-amt)<0.011&&Math.abs(x.pt-pt)<18e4)))S.exp.push({id,pt,amount:amt,cat:(o.cat&&expCats('exp').includes(o.cat))?o.cat:guessCat(o.merchant,cur),desc:String(o.merchant||'Apple Pay').slice(0,80),date:dt,acc:ACCS.some(a=>a[0]===o.acc)?o.acc:(g=>g==='AUT'&&!['EUR','SGD'].includes(cur)?'REV':g)(guessAcc(o.card)),cur:keep?cur:'EUR',kind:a.neg?'inc':'exp',src:'wallet',at:Date.now()});n++}}}
     inboxDel.push(f)}
   if(n){try{localStorage.setItem('g27state',JSON.stringify(S))}catch(_){}toast(`${n} ${TT(n>1?'paiements Apple Pay ajoutés':'paiement Apple Pay ajouté',n>1?'Apple Pay payments added':'Apple Pay payment added')}`);if(['exp','bud','today'].includes(view))rv()}return n}catch(_){return 0}}
 async function ghInboxClean(){const L=inboxDel;inboxDel=[];for(const f of L){try{await ghReq('inbox/'+f.name,{method:'DELETE',body:JSON.stringify({message:'Horizon · dépense importée',sha:f.sha}),headers:{'Content-Type':'application/json'}})}catch(_){}}}
