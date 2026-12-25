@@ -177,6 +177,7 @@ body.cours #hd{display:none}body.cours main{border-radius:0;border:0;background:
   <button class="tb" data-tab="rev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="3" width="13" height="17" rx="2.5"/><path d="M3 7v12a2 2 0 0 0 2 2h10M10 9h5M10 13h5"/></svg>Apprendre</button>
   <button class="tb" data-tab="money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M2 10h20M16 15h2M6 6l9-3 2 3"/></svg>Argent</button>
   <button class="tb" data-tab="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Journal</button>
+  <button class="tb" data-tab="health"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.5 12H9l1.5-3 3 5 1.5-2h5.5"/></svg>Santé</button>
   <button class="tb" data-tab="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
   <button class="tb cbtn" data-tab="cours"><span class="cring"><svg class="ccat" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52c-4-5-5-11-4-18L8 12l14 10c3-1 6-1.5 10-1.5s7 .5 10 1.5l14-10-2 22c1 7 0 13-4 18-5 5-11 7-18 7s-13-2-18-7z" fill="var(--acc)"/><ellipse cx="24.5" cy="37" rx="3.6" ry="4.6" fill="#fff"/><ellipse cx="39.5" cy="37" rx="3.6" ry="4.6" fill="#fff"/><circle cx="25" cy="37.6" r="2.5" fill="var(--acc)"/><circle cx="40" cy="37.6" r="2.5" fill="var(--acc)"/><path d="M30.3 45h3.4L32 47z" fill="#fff"/></svg></span>Cours</button>
   <div class="foot" id="navfoot"></div>
@@ -258,6 +259,7 @@ body.cours #chro{background:light-dark(#d9f3ef,#0c2826);padding-top:calc(6px + e
   <div id="revv" class="tab" hidden></div>
   <div id="expv" class="tab" hidden></div>
   <div id="notesv" class="tab" hidden></div>
+  <div id="healthv" class="tab" hidden></div>
   <div id="docsv" class="tab" hidden></div>
   <div id="setv" class="tab" hidden></div>
   <div id="scroller"><div id="canvas"></div></div>
@@ -1258,7 +1260,7 @@ addEventListener('resize',()=>rv());
 
 // ---------- week view (hour by hour) ----------
 const H0=6,H1=24,PH=48,SN=15;
-const rv=()=>(applyUI(),applyDev(),{cours:renderCours,co:renderCo,docs:renderDocs,week:renderWeek,prog:renderProg,bud:renderBud,pf:renderPf,today:renderToday,rev:renderRev,exp:renderExp,notes:renderNotes,set:renderSet}[view]||render)();
+const rv=()=>(applyUI(),applyDev(),{cours:renderCours,co:renderCo,docs:renderDocs,week:renderWeek,prog:renderProg,bud:renderBud,pf:renderPf,today:renderToday,rev:renderRev,exp:renderExp,notes:renderNotes,health:renderHealth,set:renderSet}[view]||render)();
 let view='gantt',WS=0,selSess=null,wdrag=null;
 try{view=localStorage.getItem('g27view')||'today'}catch(_){}
 const mon=n=>n-((new Date(n*864e5).getUTCDay()+6)%7);
@@ -1326,10 +1328,10 @@ function renderWeek(){
   if(isPhone()&&keep==null){const k=TODAY>=WS&&TODAY<WS+7?TODAY-WS:0,col=sc.querySelectorAll('.dcol')[k];if(col)sc.scrollLeft=Math.max(0,col.offsetLeft-40)}
   panel();runChip();remBadge();
 }
-const TABOF={cours:'cours',docs:'rev',today:'today',gantt:'plan',week:'plan',rev:'rev',prog:'prog',exp:'money',bud:'money',pf:'money',co:'money',notes:'notes',set:'set'};
-const TITLES={cours:['Cours','Fiches, articles et PDF annotés'],co:['Analyses','Ce que tu détiens et ce que tu étudies : infos clés, thèse, risques'],docs:['Documents','Fiches PDF, cours, liens et vidéos, rangés par thème'],set:['Réglages','Langue, couleurs, affichage'],today:['Aujourd’hui','Ta journée, tes inscriptions, ta révision'],gantt:['Planning','Glisse ou étire les barres · poignée ⠿ pour changer de ligne · touche un nom pour l’éditer'],week:['Planning','Heure par heure · glisse un bloc, étire son bord bas'],rev:['Révisions','Réponds, compare, fais corriger, suis ton historique'],prog:['Progrès','Temps réel vs prévu, preuves obtenues'],exp:['Argent','Budget du mois, consommation et relevés'],bud:['Argent','Budget des formations et certifs'],pf:['Argent','Portefeuille et patrimoine'],notes:['Journal & notes','Tes pensées du jour, tes photos, tes idées']};
+const TABOF={cours:'cours',docs:'rev',today:'today',gantt:'plan',week:'plan',rev:'rev',prog:'prog',exp:'money',bud:'money',pf:'money',co:'money',notes:'notes',health:'health',set:'set'};
+const TITLES={cours:['Cours','Fiches, articles et PDF annotés'],co:['Analyses','Ce que tu détiens et ce que tu étudies : infos clés, thèse, risques'],docs:['Documents','Fiches PDF, cours, liens et vidéos, rangés par thème'],set:['Réglages','Langue, couleurs, affichage'],today:['Aujourd’hui','Ta journée, tes inscriptions, ta révision'],gantt:['Planning','Glisse ou étire les barres · poignée ⠿ pour changer de ligne · touche un nom pour l’éditer'],week:['Planning','Heure par heure · glisse un bloc, étire son bord bas'],rev:['Révisions','Réponds, compare, fais corriger, suis ton historique'],prog:['Progrès','Temps réel vs prévu, preuves obtenues'],exp:['Argent','Budget du mois, consommation et relevés'],bud:['Argent','Budget des formations et certifs'],pf:['Argent','Portefeuille et patrimoine'],health:['Santé','Pilule, cycle, eau, sommeil, pas et énergie'],notes:['Journal & notes','Tes pensées du jour, tes photos, tes idées']};
 function setView(v){view=v;try{localStorage.setItem('g27view',v)}catch(_){}
-  document.body.classList.toggle('cours',v==='cours');const panes={cours:'#coursv',co:'#cov',docs:'#docsv',gantt:'#scroller',week:'#week',prog:'#prog',bud:'#bud',pf:'#pf',today:'#todayv',rev:'#revv',exp:'#expv',notes:'#notesv',set:'#setv'};
+  document.body.classList.toggle('cours',v==='cours');const panes={cours:'#coursv',co:'#cov',docs:'#docsv',gantt:'#scroller',week:'#week',prog:'#prog',bud:'#bud',pf:'#pf',today:'#todayv',rev:'#revv',exp:'#expv',notes:'#notesv',health:'#healthv',set:'#setv'};
   for(const[k,sel2]of Object.entries(panes))$(sel2).hidden=k!==v;
   for(const t of document.querySelectorAll('#nav .tb'))t.classList.toggle('on',t.dataset.tab===TABOF[v]);
   $('#gPlan').hidden=!(v==='gantt'||v==='week');$('#gProg').hidden=v!=='prog';$('#gMoney').hidden=!(v==='bud'||v==='pf'||v==='exp'||v==='co');$('#gLearn').hidden=!(v==='rev'||v==='docs');
@@ -1417,7 +1419,7 @@ $('#panel').addEventListener('click',e=>{if(!selSess)return;const b=e.target.clo
 
 // ---------- aujourd'hui ----------
 const JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
-function renderToday(){
+function renderToday(){$('#healthv').innerHTML='';
   if(!S.planned.includes(ISO(mon(TODAY)))){autoPlan(mon(TODAY),false);save()}
   const d=new Date(TODAY*864e5),run=S.items.find(i=>i.running);
   const ts=S.sessions.filter(x=>x.date===ISO(TODAY)&&!x.ev).sort((a,b)=>a.start-b.start);
@@ -1540,14 +1542,14 @@ function healthCard(){const H=S.health,P=H.pill,iso=ISO(TODAY),taken=H.pillLog[i
    <div class="cups">${cups}</div><div class="hrow"><button class="mini" data-wat="-1" aria-label="${TT('Enlever un verre','Remove a glass')}">−</button><button class="primary" data-wat="1">+ ${TT('1 verre','1 glass')} (${gl} ml)</button><button class="mini" data-wat="2">+ 500 ml</button></div>
    <div class="hwbar"><span style="width:${Math.min(100,Math.round(W/goal*100))}%"></span></div></div>`;
   return`<section class="card hcard"><h3>${TT('Ma journée','My day')}</h3><div class="hgrid">${pill}${water}</div></section>`}
-$('#todayv').addEventListener('click',e=>{const t=e.target,H=S.health,iso=ISO(TODAY);
+const hClick=e=>{const t=e.target,H=S.health,iso=ISO(TODAY);
   if(t.closest('[data-pill]')){snap();if(H.pillLog[iso])delete H.pillLog[iso];else H.pillLog[iso]=Date.now();commit();return}
   if(t.closest('[data-pilly]')){snap();H.pillLog[ISO(TODAY-1)]=Date.now();commit();return}
   const w=t.closest('[data-wat]');if(w){const v=+w.dataset.wat,gl=H.water.glass||250;snap();H.waterLog[iso]=Math.max(0,(H.waterLog[iso]||0)+(v===2?500:v*gl));commit();return}
   if(t.id==='hpSet'){HSET=!HSET;rv();return}
   if(t.id==='hpOff'){snap();H.pill.on=!H.pill.on;commit();return}
   if(t.id==='hpOk'){snap();H.pill.time=$('#hpT').value||'21:00';H.pill.type=$('#hpY').value;H.pill.start=$('#hpS').value||'';H.water.goal=Math.max(500,+$('#hwG').value||2000);HSET=false;commit();return}
-});
+};$('#todayv').addEventListener('click',hClick);$('#healthv').addEventListener('click',hClick);
 // ---------- journal : pensées + photos ----------
 let JED=null,JPH=[];const PHM=new Map();let PHDB=null;
 function phDB(){if(PHDB)return PHDB;PHDB=new Promise(res=>{try{const r=indexedDB.open('horizon-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(_){res(null)}});return PHDB}
@@ -1951,8 +1953,8 @@ function ctxSummary(){const pre=ISO(TODAY).slice(0,7),P=pivot(),pm=P[pre]||{},vc
   const act=S.items.filter(i=>i.cat!=='jal'&&!kids(i.id).length&&!i.done&&N(i.start)<=TODAY+30&&N(i.end)>=TODAY).map(i=>`${i.name} (${i.hpw} h/sem, jusqu'au ${i.end})`).slice(0,15).join('; ');
   return `Date : ${ISO(TODAY)}. Objectifs en cours : ${act}. Dépenses du mois : ${ex.reduce((a,x)=>a+x.amount,0).toFixed(0)} € sur un budget de ${bt} €. Patrimoine financier noté : ${S.pf.lines.reduce((a,x)=>a+(+x.value||0),0)} €.`}
 // ---------- onglets du Journal + sujets appris ----------
-let JTAB=(()=>{try{return localStorage.getItem('g27jtab')||'jb'}catch(_){return'jb'}})(),LED=null,LQ='';
-function jTabs(){const T=[['jb',TT('Journal de bord','Diary')],['notes',TT('Notes','Notes')],['learn',TT('Sujets appris','Things learned')],['well',TT('Bien-être','Wellbeing')]];
+let JTAB=(()=>{try{return localStorage.getItem('g27jtab')||'jb'}catch(_){return'jb'}})().replace('well','jb'),LED=null,LQ='';
+function jTabs(){const T=[['jb',TT('Journal de bord','Diary')],['notes',TT('Notes','Notes')],['learn',TT('Sujets appris','Things learned')]];
   return`<div class="jtabs" role="tablist">${T.map(([k,n])=>`<button role="tab" class="jtab${JTAB===k?' on':''}" data-jtab="${k}" aria-selected="${JTAB===k}">${n}</button>`).join('')}</div>`}
 function renderLearned(){const L=(S.learned||[]).slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.at||0)-(a.at||0)),q=LQ.trim().toLowerCase(),ed=LED?L.find(x=>x.id===LED):null;
   const cnt=L.reduce((a,x)=>a+x.t.split('\n').filter(l=>l.trim()).length,0);
@@ -2019,7 +2021,7 @@ function cyNat(){const d=CYD||1,C=(P,c,da)=>`<path d="${cyPath(P.map(([x,y])=>[c
 function cycleCard(){const p=S.health.pill.on,t=p?(CYT||'pill'):'nat';
   return`<section class="card cyc" id="cyc"><h3>${TT('Mon cycle','My cycle')}</h3>${p?`<div class="cyt"><button data-cyt="pill" aria-pressed="${t==='pill'}">${TT('Sous pilule','On the pill')}</button><button data-cyt="nat" aria-pressed="${t==='nat'}">${TT('Cycle naturel','Natural cycle')}</button></div>`:''}${t==='pill'?cyPill():cyNat()}<p class="note">Sources : <a href="https://www.msdmanuals.com/fr/accueil/probl%C3%A8mes-de-sant%C3%A9-de-la-femme/biologie-de-l-appareil-g%C3%A9nital-f%C3%A9minin/le-cycle-menstruel" target="_blank" rel="noopener">Manuel MSD</a> · <a href="https://www.brook.org.uk/combined-pill/" target="_blank" rel="noopener">Brook (en anglais)</a></p></section>`}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cyt],[data-cygo]');if(!t)return;if(t.dataset.cyt){CYT=t.dataset.cyt;document.querySelector('#cyc').outerHTML=cycleCard();return}
-  JTAB='well';document.querySelector('#nav .tb[data-tab=notes]').click();setTimeout(()=>{const c=document.querySelector('#cyc');if(c)c.scrollIntoView({block:'start'})},80)});
+  document.querySelector('#nav .tb[data-tab=health]').click();setTimeout(()=>{const c=document.querySelector('#cyc');if(c)c.scrollIntoView({block:'start'})},80)});
 document.addEventListener('input',e=>{if(e.target.id!=='cyR')return;CYD=+e.target.value;$('#cyM').setAttribute('transform',`translate(${cyX(CYD)} 0)`);$('#cyS').innerHTML=cySay(CYD)});
 // ---------- Bien-être ----------
 const MSC={'😄':5,'🥰':5,'🙂':4,'😐':3,'😴':3,'😔':2,'😢':1,'😡':1};
@@ -2058,11 +2060,11 @@ let WBE=null,WBD=null;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pday]');if(!b)return;const d=b.dataset.pday;if(d>ISO(TODAY))return;snap();const L=S.health.pillLog;
   if(L[d])delete L[d];else L[d]=d===ISO(TODAY)?Date.now():N(d)*864e5+12*36e5;
   commit();toast(L[d]?TT('Pilule cochée pour le ','Pill ticked for ')+fmt(d):TT('Pilule décochée pour le ','Pill unticked for ')+fmt(d))});
-document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('#notesv'))return;let b;
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('#healthv'))return;let b;
   if((b=t.closest('[data-wbe]'))){WBE=+b.dataset.wbe;document.querySelectorAll('[data-wbe]').forEach(x=>x.classList.toggle('on',+x.dataset.wbe===WBE));return}
   if(t.id==='wbOk'){snap();S.health.daily=S.health.daily||{};const d=($('#wbD')&&$('#wbD').value&&$('#wbD').value<=ISO(TODAY))?$('#wbD').value:ISO(TODAY);{const w=$('#wbW');if(w){if(w.value==='')delete S.health.waterLog[d];else S.health.waterLog[d]=Math.max(0,Math.round(+w.value))}const pi=$('#wbPi');if(pi){if(pi.checked&&!S.health.pillLog[d])S.health.pillLog[d]=d===ISO(TODAY)?Date.now():N(d)*864e5+12*36e5;if(!pi.checked)delete S.health.pillLog[d]}}const o=Object.assign({},S.health.daily[d]||{}),num=id=>{const v=$(id).value;return v===''?undefined:+v};
     o.sleep=num('#wbS');o.steps=num('#wbP');o.sport=num('#wbX');if(WBE!=null)o.energy=WBE;for(const k in o)if(o[k]===undefined)delete o[k];S.health.daily[d]=o;WBE=null;commit();toast(TT('Enregistré pour le ','Saved for ')+fmt(d));return}});
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='df_rf'){const v=e.target.value,w=$('#df_ruw'),dw=$('#df_rdw');if(w)w.hidden=!v;if(dw)dw.hidden=v!=='days';const u=$('#df_ru'),d=$('#df_day');if(v&&u&&!u.value&&d){const n=N(d.value||ISO(TODAY));u.value=ISO(n+(v==='y'?365*3:v==='m'?365:91))}return}if(e.target&&e.target.id==='wbD'){WBD=e.target.value||null;WBE=null;renderNotes()}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='df_rf'){const v=e.target.value,w=$('#df_ruw'),dw=$('#df_rdw');if(w)w.hidden=!v;if(dw)dw.hidden=v!=='days';const u=$('#df_ru'),d=$('#df_day');if(v&&u&&!u.value&&d){const n=N(d.value||ISO(TODAY));u.value=ISO(n+(v==='y'?365*3:v==='m'?365:91))}return}if(e.target&&e.target.id==='wbD'){WBD=e.target.value||null;WBE=null;rv()}});
 // ---------- Analyses (portefeuille & entreprises) ----------
 const COF={etf:[['idx','Indice suivi','S&P 500'],['ter','Frais annuels (TER, %)','0,15'],['nb','Nombre d’entreprises','500'],['zone','Zone / thème','États-Unis'],['top','Plus grosses lignes','Apple, Microsoft, Nvidia'],['perf','Performance 1 an / 5 ans','+12 % / +80 %']],
  stk:[['sect','Secteur','Aéronautique'],['pays','Pays','France'],['ca','Chiffre d’affaires annuel','27 Md€'],['marge','Marge nette (%)','12'],['per','PER (prix ÷ bénéfice)','25'],['div','Dividende (%)','1,5'],['dette','Dette nette','5 Md€'],['moat','Avantage concurrentiel','Marques, brevets…']]};
@@ -2156,8 +2158,9 @@ $('#cov').addEventListener('click',e=>{const t=e.target;let b;
     if(COA.k==='fee'){c.fee=nz(c.fee)+a;coLog(c,$('#caY').value,'−'+e2(a),d)}
     if(COA.k==='div'){c.div=nz(c.div)+a;coLog(c,TT('Dividende','Dividend'),'+'+e2(a),d)}
     c.at=Date.now();COA=null;syncPf();commit();return}});
+function renderHealth(){$('#todayv').innerHTML='';$('#healthv').innerHTML=healthCard()+renderWell();panel();runChip();remBadge()}
 function renderNotes(){
-  let h=jTabs()+(JTAB==='jb'?renderJournal():JTAB==='learn'?renderLearned():JTAB==='well'?renderWell():'')+(JTAB!=='notes'?'':`<section class="card"><textarea id="nin" rows="5" placeholder="Écris une idée, une réflexion, une question…&#10;Ex. Comment économiser sur mon budget transport ? Comment caser plus de révisions en février ?"></textarea>
+  let h=jTabs()+(JTAB==='jb'?renderJournal():JTAB==='learn'?renderLearned():'')+(JTAB!=='notes'?'':`<section class="card"><textarea id="nin" rows="5" placeholder="Écris une idée, une réflexion, une question…&#10;Ex. Comment économiser sur mon budget transport ? Comment caser plus de révisions en février ?"></textarea>
   <div class="acts">${smp?`<button class="primary" id="ngen">${nBusy?'Claude réfléchit…':'Générer des idées ✨'}</button>`:''}<button id="nsave">Garder la note</button></div>
   <p class="note">${smp?'Claude reçoit ta note + un résumé de ton planning, ton budget du mois et ton patrimoine noté. Pas un conseil financier.':'Connexion à Claude indisponible ici : la note est gardée sans réponse.'}</p></section>
   ${S.notes.slice().reverse().map(n=>NED===n.id?`<section class="card note2"><div class="note">${new Date(n.at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${n.ed?' · '+TT('modifiée','edited'):''}</div><textarea id="neQ" rows="${Math.min(14,Math.max(4,(n.q.match(/\n/g)||[]).length+2))}">${esc(n.q)}</textarea>${n.a?`<label class="f">${TT('Réponse de Claude','Claude’s answer')}<textarea id="neA" rows="5">${esc(n.a)}</textarea></label>`:''}<div class="acts"><button class="primary" data-nok="${esc(n.id)}">${TT('Enregistrer','Save')}</button><button data-ncancel="1">${TT('Annuler','Cancel')}</button></div></section>`
@@ -2422,7 +2425,7 @@ function applyUI(u){u=u||ui();const r=document.documentElement;
   setLang(u.lang)}
 // English dictionary (French UI text → English). User data (names, notes, cards) stays as written.
 const EN={
-'Aujourd’hui':'Today','Planning':'Planner','Révisions':'Revision','Progrès':'Progress','Argent':'Money','Notes':'Notes','Réglages':'Settings','Onglets':'Tabs',
+'Aujourd’hui':'Today','Planning':'Planner','Révisions':'Revision','Progrès':'Progress','Argent':'Money','Notes':'Notes','Réglages':'Settings','Santé':'Health','Pilule, cycle, eau, sommeil, pas et énergie':'Pill, cycle, water, sleep, steps and energy','Onglets':'Tabs',
 ' · plan, révisions, argent':' · plan, revision, money',
 'Ta journée, tes inscriptions, ta révision':'Your day, sign-ups and revision','Glisse ou étire les barres · poignée ⠿ pour changer de ligne · touche un nom pour l’éditer':'Drag or stretch bars · handle ⠿ moves a row · tap a name to edit','Heure par heure · glisse un bloc, étire son bord bas':'Hour by hour · drag a block, stretch its bottom edge','Réponds, compare, fais corriger, suis ton historique':'Answer, compare, get feedback, track your history','Temps réel vs prévu, preuves obtenues':'Real vs planned time, proof obtained','Budget du mois, consommation et relevés':'Monthly budget, spending and statements','Budget des formations et certifs':'Course and certification budget','Portefeuille et patrimoine':'Portfolio and net worth','Notes & idées':'Notes & ideas','Écris, demande à Claude, garde les réponses':'Write, ask Claude, keep the answers','Langue, couleurs, affichage':'Language, colours, display',
 'Gantt':'Gantt','Liste':'List','Apprendre':'Learn','Jardin':'Garden','Trophées':'Trophies','Analyses':'Research','Documents':'Documents','Progrès':'Progress','Révisions':'Revision','Semaine':'Week','+ Objectif':'+ Goal','+ Catégorie':'+ Category','Annuler':'Undo','Rétablir':'Redo','Zoom':'Zoom','Limite':'Limit','mois':'months','h/sem':'h/wk','Dépenses':'Spending','Budget':'Budget','Portefeuille':'Portfolio','Formations':'Courses',
