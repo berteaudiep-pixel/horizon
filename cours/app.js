@@ -15,7 +15,7 @@ const b64e=s=>{const u=new TextEncoder().encode(s);let o='';for(let i=0;i<u.leng
 const gh=(c,o={},raw)=>fetch(`https://api.github.com/repos/${encodeURIComponent(c.o)}/${encodeURIComponent(c.r)}/contents/cours.json`,{cache:'no-store',...o,headers:{Authorization:'Bearer '+c.t,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});
 async function sync(){const c=cfg();if(!c){$('sv').textContent='Gardé sur cet appareil';return}if(busy||!navigator.onLine)return;busy=true;
   try{for(let a=0;a<3;a++){const r=await gh(c);let sha,R={};if(r.ok){const j=await r.json();sha=j.sha;if(j.content)R=JSON.parse(b64d(j.content));else{const q=await gh(c,{},1);if(!q.ok)throw 0;R=await q.json()}}else if(r.status!==404)throw 0;
-    const M={...R};for(const k in N)if(!M[k]||N[k].at>M[k].at)M[k]=N[k];const typing=document.activeElement===$('note')||ST||Date.now()-lastInk<3000;N=M;ls('hz_cours',JSON.stringify(N));if(!typing&&cur)showNote();
+    const M={...R};for(const k in N)if(!M[k]||N[k].at>M[k].at)M[k]=N[k];const typing=document.activeElement===$('note')||ST||RZ||Date.now()-lastInk<3000;N=M;ls('hz_cours',JSON.stringify(N));if(!typing&&cur)showNote();
     if(JSON.stringify(M)!==JSON.stringify(R)){const p=await gh(c,{method:'PUT',body:JSON.stringify({message:'Horizon · notes de cours',content:b64e(JSON.stringify(M)),...(sha?{sha}:{})})});if(p.status===409||p.status===422)continue;if(!p.ok)throw 0}
     $('sv').textContent='Synchronisé';break}}catch{$('sv').textContent='Gardé ici, synchro à réessayer'}busy=false}
 const put=(k,v)=>{N[k]={...v,at:Date.now()};ls('hz_cours',JSON.stringify(N));$('sv').textContent='Enregistré';clearTimeout(syT);syT=setTimeout(sync,4000)};
@@ -27,7 +27,7 @@ const today=()=>{const n=new Date(),d=Math.round((new Date(n.getFullYear(),n.get
 let cur,k=0,sel=null;const key=()=>cur?cur.id+'_'+k:'',rec=()=>N[key()]||{t:'',hl:[]};
 const range=([a,b])=>{const w=document.createTreeWalker($('left'),4),r=document.createRange();let n,o=0,ok=0;while(n=w.nextNode()){const e=o+n.length;if(!ok&&a<e){r.setStart(n,a-o);ok=1}if(ok&&b<=e){r.setEnd(n,b-o);return r}o=e}return null};
 const HL=!!(window.Highlight&&CSS.highlights),paint=()=>{if(HL)CSS.highlights.set('hl',new Highlight(...(rec().hl||[]).map(range).filter(Boolean)))};
-function showNote(){$('note').value=rec().t||'';paint();setMode(rec().m==='s')}
+function showNote(){$('note').value=rec().t||'';$('note').style.height=(rec().ht||200)+'px';paint();zone()}
 function draw(){const n=cur.p.length+1,d=today();$('tabs').innerHTML=SHEETS.map(s=>`<button data-id="${s.id}" aria-current="${s===cur}">${esc(s.t)}${s.id===d?' · du jour':''}</button>`).join('');
   $('left').innerHTML=`<small>${esc(cur.t)}</small>`+(k===n-1?'<h2>Teste-toi</h2><p>Réponds d’abord dans tes notes. Ouvre la réponse ensuite.</p>'+cur.q.map(([q,a],i)=>`<div class="qa"><b>${i+1}. ${esc(q)}</b><button data-a>Voir la réponse</button><p class="key" hidden>${esc(a)}</p></div>`).join(''):`<h2>${esc(cur.p[k][0])}</h2>`+cur.p[k][1]);
   $('pos').textContent=`Page ${k+1} sur ${n}`;$('pv').disabled=!k;$('nx').disabled=k===n-1;$('bar').hidden=true;showNote()}
@@ -49,20 +49,44 @@ const palm=e=>{if(e.pointerType==='pen'){if(!pen.seen){ls('hz_pen','1');fingerBt
 const drag=(e,box)=>{if(Date.now()-pen.last<700)return;scr={id:e.pointerId,y:e.clientY,x:e.clientX,box}},dragMove=e=>{if(!scr||scr.id!==e.pointerId)return false;if(Date.now()-pen.last<700){scr=null;return true}scr.box.scrollTop-=e.clientY-scr.y;scr.y=e.clientY;return true},dragEnd=e=>{if(scr&&scr.id===e.pointerId)scr=null};
 const enc=P=>{let x=0,y=0;return P.map(([a,b],i)=>{const r=i?[a-x,b-y]:[a,b];x=a;y=b;return r.join()}).join()},dec=d=>{const n=d.split(',').map(Number),P=[];let x=0,y=0;for(let i=0;i<n.length;i+=2){x+=n[i];y+=n[i+1];P.push([x,y])}return P};
 const cv=$('ink'),strokes=()=>rec().ink||[],dark=()=>getComputedStyle(document.documentElement).colorScheme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches),stroke=(x,W,P,c,w)=>{x.strokeStyle=c||(dark()?'#e6f6f3':'#0f2f2c');x.lineWidth=w*W/1000;x.beginPath();x.moveTo(P[0][0]*W/1000,P[0][1]*W/1000);if(P.length===1)x.lineTo(P[0][0]*W/1000+.1,P[0][1]*W/1000);for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];x.quadraticCurveTo(a[0]*W/1000,a[1]*W/1000,(a[0]+b[0])*W/2000,(a[1]+b[1])*W/2000)}const z=P[P.length-1];x.lineTo(z[0]*W/1000,z[1]*W/1000);x.stroke()};
-function inkDraw(){if(!ink1)return;const w=cv.clientWidth;if(!w)return;const S=strokes().map(s=>[dec(s.d),s]),low=S.reduce((m,[P])=>P.reduce((a,p)=>Math.max(a,p[1]),m),0),h=Math.round(w*Math.max(1.3,low/1000+.6)),q=Math.min(devicePixelRatio||1,2);cv.style.height=h+'px';cv.width=w*q;cv.height=h*q;const x=cv.getContext('2d');x.lineCap=x.lineJoin='round';for(const[P,s]of S)stroke(x,cv.width,P,s.c,s.w)}
-function setMode(on){ink1=on;$('mk').setAttribute('aria-pressed',!on);$('ms').setAttribute('aria-pressed',on);$('note').hidden=on;$('inkbox').hidden=!on;$('ms').textContent=!on&&strokes().length?'Stylet •':'Stylet';$('mk').textContent=on&&rec().t?'Clavier •':'Clavier';if(on)inkDraw()}
-$('mk').onclick=()=>{put(key(),{...rec(),m:'k'});setMode(false)};$('ms').onclick=()=>{put(key(),{...rec(),m:'s'});setMode(true)};
+// Hauteur de la zone stylet, en millièmes de sa largeur. Jamais plus petite que ce qui est écrit.
+const low=()=>strokes().reduce((m,s)=>dec(s.d).reduce((a,p)=>Math.max(a,p[1]),m),0),inkMin=()=>Math.max(220,low()?low()+40:0),inkH=()=>Math.max(inkMin(),rec().hi||700);
+function inkDraw(hh){if(!ink1)return;const w=cv.clientWidth;if(!w)return;const h=Math.round(w*(hh||inkH())/1000),q=Math.min(devicePixelRatio||1,2);cv.style.height=h+'px';cv.width=w*q;cv.height=h*q;const x=cv.getContext('2d');x.lineCap=x.lineJoin='round';for(const s of strokes())stroke(x,cv.width,dec(s.d),s.c,s.w)}
+function zone(){const r=rec(),n=strokes().length;ink1=!!(r.z??(n||r.m==='s'));$('inkbox').hidden=!ink1;$('ms').textContent=ink1?'Masquer le stylet':n?'Afficher le stylet •':'+ Zone stylet';$('ms').setAttribute('aria-expanded',ink1);if(ink1)inkDraw()}
+$('ms').onclick=()=>{const on=ink1?0:1;put(key(),{...rec(),z:on});zone();if(on)$('inkbox').scrollIntoView({block:'nearest',behavior:'smooth'})};
+// Poignées : glisser, ou toucher − et +
+let RZ=null;
+const setT=v=>{v=Math.round(Math.max(90,Math.min(2400,v)));$('note').style.height=v+'px';return{ht:v}},setI=v=>{const m=inkMin();v=Math.round(Math.max(m,Math.min(6000,v)));inkDraw(v);return{hi:v}};
+const grip=(id,get,set,unit)=>{const g=$(id),b=g.querySelector('i'),save=o=>put(key(),{...rec(),...o});
+  g.onclick=e=>{const d=e.target.dataset.d;if(!d)return;const v=get(),o=set(v+d*80*unit());save(o);if(+d<0&&id==='gi'&&o.hi>=v)toast('La zone ne peut pas couper ce que tu as écrit.')};
+  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);RZ={id:e.pointerId,y:e.clientY+$('vf').scrollTop,v:get(),o:null}};
+  b.onpointermove=e=>{if(RZ&&RZ.id===e.pointerId)RZ.o=set(RZ.v+(e.clientY+$('vf').scrollTop-RZ.y)*unit())};
+  b.onpointerup=b.onpointercancel=e=>{if(!RZ||RZ.id!==e.pointerId)return;const o=RZ.o;RZ=null;if(o)save(o)};
+  b.onkeydown=e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];if(d){e.preventDefault();save(set(get()+d*40*unit()))}};b.addEventListener('touchstart',e=>e.preventDefault(),{passive:false})};
+grip('gt',()=>$('note').offsetHeight,setT,()=>1);grip('gi',inkH,setI,()=>1000/(cv.clientWidth||600));
+// Barre entre la fiche et les notes (écran large)
+const split=v=>{v=Math.max(25,Math.min(70,v));$('book').style.setProperty('--sp',v+'%');return v};if(+ls('hz_sp'))split(+ls('hz_sp'));
+{const b=$('gs');let on=null,v;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);on=e.pointerId};b.onpointermove=e=>{if(on!==e.pointerId)return;const r=$('book').getBoundingClientRect();v=split((e.clientX-r.left)/r.width*100)};b.onpointerup=b.onpointercancel=()=>{on=null;if(v)ls('hz_sp',v)};b.onkeydown=e=>{const d={ArrowRight:3,ArrowLeft:-3}[e.key];if(d){v=split((+ls('hz_sp')||50)+d);ls('hz_sp',v)}};b.addEventListener('touchstart',e=>e.preventDefault(),{passive:false})}
 const fingerBtn=()=>{$('ifg').hidden=!pen.seen;$('ifg').setAttribute('aria-pressed',pen.finger)};fingerBtn();$('ifg').onclick=()=>{pen.finger=!pen.finger;fingerBtn();toast(pen.finger?'Le doigt dessine aussi.':'Le doigt fait défiler, le stylet dessine.')};
 const tools=()=>{$('ip').setAttribute('aria-pressed',!erasing);$('ie').setAttribute('aria-pressed',erasing)};$('ip').onclick=()=>{erasing=false;tools()};$('ie').onclick=()=>{erasing=true;tools()};
 $('iw').onchange=()=>{wid=+$('iw').value};$('ic').onchange=()=>{inkCol=$('ic').value};
-const keep=()=>{const u=undoI[key()]=undoI[key()]||[];u.push(strokes());if(u.length>40)u.shift()};$('iu').onclick=()=>{const u=undoI[key()];if(!u?.length){toast('Rien à annuler.');return}put(key(),{...rec(),ink:u.pop(),m:'s'});inkDraw()};
+const keep=()=>{const u=undoI[key()]=undoI[key()]||[];u.push(strokes());if(u.length>40)u.shift()};$('iu').onclick=()=>{const u=undoI[key()];if(!u?.length){toast('Rien à annuler.');return}put(key(),{...rec(),ink:u.pop(),z:1});inkDraw()};
 const ip=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*1000),Math.round((e.clientY-r.top)/r.width*1000)]};
 const rub=p=>{const S=strokes(),n=S.filter(s=>{const P=dec(s.d);return!P.some((q,i)=>seg(p,P[Math.max(0,i-1)],q)<14)});if(n.length!==S.length){if(!ST.did){keep();ST.did=1}N[key()]={...rec(),ink:n};inkDraw()}};
 cv.addEventListener('pointerdown',e=>{e.preventDefault();if(palm(e)){drag(e,$('vf'));return}if(ST){if(e.pointerType==='pen'&&ST.t==='touch'){ST=null;inkDraw()}else return}if(e.button>0&&e.pointerType!=='pen')return;try{cv.setPointerCapture(e.pointerId)}catch{}const p=ip(e);ST={id:e.pointerId,t:e.pointerType,P:[p],er:erasing||(e.buttons&32)>0};if(ST.er)rub(p)});
 cv.addEventListener('pointermove',e=>{if(dragMove(e)||!ST||e.pointerId!==ST.id)return;if(e.pointerType==='pen')pen.last=Date.now();const L=e.getCoalescedEvents?.()||[];for(const q of L.length?L:[e]){const p=ip(q);if(ST.er){rub(p);continue}const z=ST.P[ST.P.length-1];if(Math.hypot(p[0]-z[0],p[1]-z[1])<2)continue;ST.P.push(p);const x=cv.getContext('2d');x.lineCap=x.lineJoin='round';stroke(x,cv.width,ST.P.slice(-3),inkCol,wid)}});
-const inkUp=(e,ok)=>{dragEnd(e);if(!ST||e.pointerId!==ST.id)return;const s=ST;ST=null;lastInk=Date.now();if(e.pointerType==='pen')pen.last=lastInk;if(s.er){if(s.did)put(key(),{...rec(),m:'s'})}else if(ok){keep();put(key(),{...rec(),m:'s',ink:[...strokes(),{...(inkCol?{c:inkCol}:{}),w:wid,d:enc(s.P)}]})}inkDraw()};
+const inkUp=(e,ok)=>{dragEnd(e);if(!ST||e.pointerId!==ST.id)return;const s=ST;ST=null;lastInk=Date.now();if(e.pointerType==='pen')pen.last=lastInk;if(s.er){if(s.did)put(key(),{...rec(),z:1})}else if(ok){keep();put(key(),{...rec(),z:1,ink:[...strokes(),{...(inkCol?{c:inkCol}:{}),w:wid,d:enc(s.P)}]});const b=Math.max(...s.P.map(p=>p[1]));if(b>inkH()-90)put(key(),{...rec(),hi:Math.round(Math.max(inkH(),b)+300)})}inkDraw()};
 cv.addEventListener('pointerup',e=>inkUp(e,true));cv.addEventListener('pointercancel',e=>inkUp(e,false));cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 let iw0=0;new ResizeObserver(()=>{if(ink1&&!ST&&cv.clientWidth!==iw0){iw0=cv.clientWidth;inkDraw()}}).observe($('inkbox'));
+// ---------- Temps d'apprentissage : suit le chrono d'Horizon ----------
+const DEV=ls('hz_dev')||(ls('hz_dev',Math.random().toString(36).slice(2,8)),ls('hz_dev')||'x'),dayK=()=>{const n=new Date();return`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
+let TP={},tl=Date.now(),tr=false;const dur=s=>s<60?(s?'moins de 1 min':'0 min'):s<3600?Math.floor(s/60)+' min':Math.floor(s/3600)+' h '+String(Math.floor(s/60)%60).padStart(2,'0');
+const spent=f=>{let n=0;for(const k in N)if(k.startsWith('tps_'))for(const i in N[k].s)if(f(k,i))n+=N[k].s[i];for(const k in TP)for(const i in TP[k])if(f(k,i))n+=TP[k][i];return n};
+const flush=()=>{for(const k in TP){const s={...(N[k]?.s||{})};for(const i in TP[k])s[i]=Math.round((s[i]||0)+TP[k][i]);TP[k]={};put(k,{s})}TP={}};
+const tshow=()=>{const p='tps_'+dayK();$('tps').textContent=`Aujourd’hui : ${dur(spent(k=>k.startsWith(p)))} · Cette fiche : ${dur(spent((k,i)=>i===cur?.id))}`+(tr?'':' · chrono arrêté')};
+const tick=()=>{let run=false;try{run=parent!==window&&!!parent.hzRun}catch{}const n=Date.now(),d=Math.min(5,(n-tl)/1000);tl=n;const seen=!document.hidden&&document.documentElement.clientWidth>0;
+  if(run&&seen){const k='tps_'+dayK()+'_'+DEV,i=!$('vf').hidden&&cur?cur.id:'docs';(TP[k]=TP[k]||{})[i]=(TP[k][i]||0)+d}if(tr&&!run)flush();tr=run;if(seen)tshow()};
+setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventListener('pagehide',flush);
 // ---------- Navigation ----------
 const show=v=>{for(const x of'fsd')$('v'+x).hidden=x!==v;$('seg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));ls('hz_cv',v);$('bar').hidden=true;if(v==='d')list()};
 $('seg').onclick=e=>{const b=e.target.closest('[data-v]');if(b)show(b.dataset.v)};

@@ -252,7 +252,7 @@ main{flex:1;display:flex;min-height:0;background:var(--bg);border-radius:22px 0 
 body.cours #chro{background:light-dark(#d9f3ef,#0c2826);padding-top:calc(6px + env(safe-area-inset-top))}body.cours #chro .primary{background:#0a7870}
 @media(max-width:480px){#chro{gap:6px}#chro button{padding:7px 10px}}
 </style>
-<div id="chro" hidden><b id="chT">0:00</b><select id="chS" aria-label="Objectif"></select><button class="primary" id="chG"></button><button id="chE" hidden></button></div>
+<div id="chro" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="14" r="8"/><path d="M12 14V9.5M9.5 2.5h5M12 2.5V6"/></svg><b id="chT">0:00</b><select id="chS" aria-label="Objectif"></select><button class="primary" id="chG"></button><button id="chE" hidden></button></div>
 <main>
   <div id="todayv" class="tab" hidden></div>
   <div id="revv" class="tab" hidden></div>
@@ -1340,7 +1340,7 @@ function setView(v){view=v;try{localStorage.setItem('g27view',v)}catch(_){}
 // ---------- Chrono de révision (Révisions, Documents, Cours) : compte dans l'objectif choisi ----------
 let CH={id:'',ms:0},chK='';try{CH=Object.assign(CH,JSON.parse(localStorage.getItem('g27chro')||'{}'))}catch(_){}
 const chSave=()=>{try{localStorage.setItem('g27chro',JSON.stringify(CH))}catch(_){}},chRun=()=>S.items.find(i=>i.running),chL=()=>{const L=S.items.filter(i=>i.cat!=='jal'&&!i.done&&!kids(i.id).length&&(i.running||i.id===CH.id||(N(i.start)<=TODAY&&N(i.end)>=TODAY))),o={mat:0,ai:1};return L.sort((a,b)=>(o[a.cat]??2)-(o[b.cat]??2))};
-function chro(){const v=['rev','docs','cours'].includes(view),box=$('#chro');document.body.classList.toggle('chv',v);box.hidden=!v;if(!v)return;const r=chRun(),L=chL();if(r&&r.id!==CH.id){CH={id:r.id,ms:0};chSave()}if(!r&&!L.some(i=>i.id===CH.id))CH={id:L[0]?L[0].id:'',ms:0};
+function chro(){const v=['rev','docs','cours'].includes(view),box=$('#chro');window.hzRun=!!chRun();box.title=TT('Chrono d’apprentissage','Study timer');document.body.classList.toggle('chv',v);box.hidden=!v;if(!v)return;const r=chRun(),L=chL();if(r&&r.id!==CH.id){CH={id:r.id,ms:0};chSave()}if(!r&&!L.some(i=>i.id===CH.id))CH={id:L[0]?L[0].id:'',ms:0};
   const k=JSON.stringify([L.map(i=>i.id+i.name),CH.id,!!r,CH.ms>0,LANG]);if(k!==chK){chK=k;$('#chS').innerHTML=L.map(i=>`<option value="${esc(i.id)}"${i.id===CH.id?' selected':''}>${esc(i.name)}</option>`).join('');$('#chS').disabled=!!r;$('#chG').disabled=!L.length;$('#chG').textContent=r?TT('Pause','Pause'):CH.ms?TT('Reprendre','Resume'):TT('Démarrer','Start');$('#chE').textContent=TT('Terminer','Finish');$('#chE').hidden=!r&&!CH.ms;box.classList.toggle('on',!!r)}
   const s=Math.max(0,Math.floor((CH.ms+(r?Date.now()-r.running:0))/1000)),h=Math.floor(s/3600);$('#chT').textContent=(h?h+':'+String(Math.floor(s/60)%60).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0')}
 const chStop=()=>{const r=chRun();if(!r)return;CH.ms+=Math.max(0,Date.now()-r.running);chSave();snap();stopTimer(r);commit()};
