@@ -167,7 +167,7 @@ html.phone .wh:first-child{z-index:7}
 #nav .tb.cbtn{color:light-dark(#0a7870,#5fdccf)}#nav .cring{display:flex;align-items:center;justify-content:center;width:24px;height:24px;margin:-1px;border-radius:6px;background:#fdf3ec;border:2.5px solid #14b8a6;flex:none}#nav .cring svg.ccat{width:16px!important;height:16px!important}
 #nav .tb.cbtn.on{color:light-dark(#0a7870,#5fdccf);box-shadow:0 2px 10px #14b8a638}#nav .tb.cbtn.on .cring{background:#14b8a6}#nav .tb.cbtn.on .ccat path:first-child,#nav .tb.cbtn.on .ccat circle{fill:#fdf3ec}#nav .tb.cbtn.on .ccat ellipse,#nav .tb.cbtn.on .ccat path:last-child{fill:#0a7870}
 @media(max-width:900px){#nav .tb.cbtn.on{box-shadow:none}}@media(max-width:480px){#nav{padding-left:2px!important;padding-right:2px!important;gap:0!important}#nav .tb{flex:1 1 0}#nav .tb[data-tab=today]{flex:1.3 1 0}}
-body.cours #hd>*:not(#gLearn){display:none!important}body.cours #hd{padding-bottom:6px}#nav .tb[data-tab=cours]{display:none!important}body.cours main{border-radius:0;border:0;background:light-dark(#d9f3ef,#0c2826)}#coursv{flex:1;min-height:0}#coursv iframe{display:block;width:100%;height:100%;border:0}#coursv.cl{overflow:auto;padding:14px}#cembed{min-height:78vh}
+body.cours #hd{padding-bottom:6px}#nav .tb[data-tab=cours]{display:none!important}body.cours main{border-radius:0;border:0;background:light-dark(#d9f3ef,#0c2826)}#coursv{flex:1;min-height:0}#coursv iframe{display:block;width:100%;height:100%;border:0}#coursv.cl{overflow:auto;padding:14px}#cembed{min-height:78vh}
 </style>
 <nav id="nav" aria-label="Onglets">
   <div class="brand"><svg class="bcat" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52c-4-5-5-11-4-18L8 12l14 10c3-1 6-1.5 10-1.5s7 .5 10 1.5l14-10-2 22c1 7 0 13-4 18-5 5-11 7-18 7s-13-2-18-7z" fill="var(--acc)"/><ellipse cx="24.5" cy="37" rx="3.6" ry="4.6" fill="var(--nav)"/><ellipse cx="39.5" cy="37" rx="3.6" ry="4.6" fill="var(--nav)"/><circle cx="25" cy="37.6" r="2.5" fill="var(--acc)"/><circle cx="40" cy="37.6" r="2.5" fill="var(--acc)"/><path d="M30.3 45h3.4L32 47z" fill="var(--nav)"/></svg><span class="bn">Horizon</span><span> · plan, apprendre, argent</span></div>
@@ -454,9 +454,21 @@ a.mini.lnk{display:inline-grid;place-items:center;text-decoration:none}
 .rl li b{flex:1;font-weight:600}
 .rl li span{font-size:12px;color:var(--mute);white-space:nowrap}
 .rl li .rtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;white-space:normal}.rl li .rtx b{flex:none}.rl li .ra{display:flex;gap:6px;flex:none}.rl li.rfoot{cursor:default;border:0;flex-wrap:wrap}.rl li.rfoot span{margin-left:auto}.rl li.rnone{cursor:default}.rl{overflow-x:hidden}.rl li[data-rk]{background:var(--card,var(--page));touch-action:pan-y}
-#hdSet svg{width:20px;height:20px}#nav .tb[data-tab=set]{display:none!important}
+#hdSet svg{width:20px;height:20px}
+/* sous-menus façon Cours : pastille pleine pour l'onglet actif */
+.seg{display:inline-flex;align-items:center;gap:2px;background:var(--card,#fff);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;min-height:30px;border-radius:999px;padding:4px 13px;font-weight:600;font-size:13.5px;color:var(--ink);box-shadow:none;white-space:nowrap}
+.seg button.on{background:var(--acc);color:#fff;box-shadow:none}
+.jtabs{display:flex;gap:2px;background:var(--card,#fff);border:1px solid var(--line);padding:3px;border-radius:999px;margin:0 0 12px}
+.jtab{border-radius:999px;padding:6px 8px;color:var(--ink)}.jtab.on{background:var(--acc);color:#fff;box-shadow:none}
+#tsegs{position:relative;display:flex;align-items:center;min-width:0;overflow-x:auto;scrollbar-width:none;flex:0 1 auto}#tsegs::-webkit-scrollbar{display:none}#tsegs.ovf{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+#tsegs .seg{width:auto;flex:none}#tsegs .seg button{flex:none;min-height:28px;padding:3px 11px;font-size:13px}
+#hd .ttlrow h1{flex:none;margin-right:0!important}.seg[hidden]{display:none!important}
+@media (max-width:760px){#hd .ttlrow{padding-right:38px;flex-wrap:wrap;row-gap:8px;column-gap:6px}#hd .ttlrow h1{padding-right:0}#hd .ttlrow #tsegs{flex:1 1 0}#hd .ttlrow .icbar{flex-basis:100%}#tsegs .seg button{padding:3px 5.5px;font-size:12px;min-height:28px}#tsegs .seg{gap:0}body.hasseg #hd h1{font-size:19px}#tsegs .seg{padding:2px}}
+body.cours #hd>*:not(.ttlrow){display:none!important}body.cours #hd .ttlrow>.icbar{display:none!important}body.cours #hd .ttlrow{padding-right:52px}body.cours #hdSet{display:flex!important;position:absolute}
+#nav .tb[data-tab=set]{display:none!important}
 #hd h1{font-synthesis:none;-webkit-font-smoothing:antialiased;-webkit-text-stroke:.35px currentColor}
-@media (max-width:760px){#hd{position:relative}#hd .ttlrow h1{padding-right:52px;min-height:40px;display:flex;flex-direction:column;justify-content:center}#hdSet{position:absolute;top:0;right:12px;width:40px;height:40px;min-width:0;padding:0;display:flex;align-items:center;justify-content:center}}
+@media (max-width:760px){#hd{position:relative}#hd .ttlrow h1{padding-right:52px;min-height:40px;display:flex;flex-direction:column;justify-content:center}#hdSet{position:absolute;top:2px;right:10px;width:36px;height:36px;min-width:0;padding:0;display:flex;align-items:center;justify-content:center}}
 @media (display-mode:standalone) and (max-width:760px){#hd{padding-top:calc(env(safe-area-inset-top,0px) + 14px)}#hdSet{top:calc(env(safe-area-inset-top,0px) + 4px)}}
 .cl{max-height:220px;overflow:auto;font-size:13px}
 .cl div{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
@@ -1214,7 +1226,7 @@ $('#ics').onclick=async()=>{
 };
 // reminders
 // mise à jour automatique de l'app installée : si une nouvelle version est en ligne, recharger
-const BUILD='2026.12.30-3';
+const BUILD='2026.12.30-4';
 if(!IN_CLAUDE){const upd=async()=>{if(document.hidden||!navigator.onLine)return;try{const r=await fetch('index.html',{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){setTimeout(upd,60000);return}try{const R=await navigator.serviceWorker?.getRegistration();await R?.update()}catch(_){}location.reload()}}catch(_){}};
   document.addEventListener('visibilitychange',upd);addEventListener('online',upd);setTimeout(upd,3000)}
@@ -1364,15 +1376,19 @@ function renderWeek(){
 }
 const TABOF={cours:'rev',docs:'rev',today:'today',gantt:'plan',week:'plan',rev:'rev',prog:'prog',exp:'money',bud:'money',pf:'money',co:'money',notes:'notes',health:'health',set:'set'};
 const TITLES={cours:['Cours','Fiches, articles et PDF annotés'],co:['Analyses','Ce que tu détiens et ce que tu étudies : infos clés, thèse, risques'],docs:['Documents','Fiches PDF, cours, liens et vidéos, rangés par thème'],set:['Réglages','Langue, couleurs, affichage'],today:['Aujourd’hui','Ta journée, tes inscriptions, ta révision'],gantt:['Planning','Glisse ou étire les barres · poignée ⠿ pour changer de ligne · touche un nom pour l’éditer'],week:['Planning','Heure par heure · glisse un bloc, étire son bord bas'],rev:['Révisions','Réponds, compare, fais corriger, suis ton historique'],prog:['Progrès','Temps réel vs prévu, preuves obtenues'],exp:['Argent','Budget du mois, consommation et relevés'],bud:['Argent','Budget des formations et certifs'],pf:['Argent','Portefeuille et patrimoine'],health:['Santé','Pilule, cycle, eau, sommeil, pas et énergie'],notes:['Journal & notes','Tes pensées du jour, tes photos, tes idées']};
+const TSEG=(()=>{const row=document.querySelector('#hd .ttlrow'),h1=$('#ttl'),box=document.createElement('div');box.id='tsegs';h1.after(box);const L=[];
+  for(const g of ['#gPlan','#gMoney','#gProg','#gLearn']){const G=$(g),sg=G&&G.querySelector(':scope>.seg');if(!sg)continue;box.appendChild(sg);L.push([G,sg]);if(!G.querySelector('*'))G.classList.add('gempty')}
+  return()=>{for(const[G,sg]of L)sg.hidden=G.hidden;document.body.classList.toggle('hasseg',L.some(([G])=>!G.hidden));for(const[G]of L)if(G.classList.contains('gempty'))G.style.display='none';requestAnimationFrame(()=>{box.classList.toggle('ovf',box.scrollWidth>box.clientWidth+2);const on=box.querySelector('.seg:not([hidden]) .on');box.scrollLeft=on?Math.max(0,on.offsetLeft-box.clientWidth/2+on.offsetWidth/2):0})}})();
+addEventListener('resize',()=>{const b=$('#tsegs');if(b)b.classList.toggle('ovf',b.scrollWidth>b.clientWidth+2)});
 function setView(v){view=v;try{localStorage.setItem('g27view',v)}catch(_){}
   document.body.classList.toggle('cours',v==='cours');const panes={cours:'#coursv',co:'#cov',docs:'#docsv',gantt:'#scroller',week:'#week',prog:'#prog',bud:'#bud',pf:'#pf',today:'#todayv',rev:'#revv',exp:'#expv',notes:'#notesv',health:'#healthv',set:'#setv'};
   for(const[k,sel2]of Object.entries(panes))$(sel2).hidden=k!==v;
   for(const t of document.querySelectorAll('#nav .tb'))t.classList.toggle('on',t.dataset.tab===TABOF[v]);
   $('#gPlan').hidden=!(v==='gantt'||v==='week');$('#gProg').hidden=v!=='prog';$('#gMoney').hidden=!(v==='bud'||v==='pf'||v==='exp'||v==='co');$('#gLearn').hidden=!(v==='rev'||v==='docs'||v==='cours');
   for(const el of [$('#zoom').parentElement,$('#zlab'),$('#limit').parentElement,$('#addCat'),$('#today')])el.style.display=v==='gantt'?'':'none';
-  $('#vG').classList.toggle('on',v==='gantt');$('#vW').classList.toggle('on',v==='week');$('#vB').classList.toggle('on',v==='bud');$('#vE').classList.toggle('on',v==='exp');$('#vF').classList.toggle('on',v==='pf');document.querySelectorAll('#gProg [data-ptab]').forEach(b=>b.classList.toggle('on',b.dataset.ptab===PTAB));$('#vC').classList.toggle('on',v==='co');$('#vR').classList.toggle('on',v==='rev');$('#vD').classList.toggle('on',v==='docs');$('#vK').classList.toggle('on',v==='cours');
+  $('#vG').classList.toggle('on',v==='gantt');$('#vW').classList.toggle('on',v==='week');$('#vB').classList.toggle('on',v==='bud');$('#vE').classList.toggle('on',v==='exp');$('#vF').classList.toggle('on',v==='pf');document.querySelectorAll('.seg [data-ptab]').forEach(b=>b.classList.toggle('on',b.dataset.ptab===PTAB));$('#vC').classList.toggle('on',v==='co');$('#vR').classList.toggle('on',v==='rev');$('#vD').classList.toggle('on',v==='docs');$('#vK').classList.toggle('on',v==='cours');
   $('#ttl').firstChild.textContent=TITLES[v][0];$('#sub').textContent=TITLES[v][1];
-  sel=null;selCat=null;selSess=null;rv()}
+  TSEG();sel=null;selCat=null;selSess=null;rv()}
 // ---------- Chrono de révision (Révisions, Documents, Cours) : compte dans l'objectif choisi ----------
 let CH={id:'',ms:0},chK='';try{CH=Object.assign(CH,JSON.parse(localStorage.getItem('g27chro')||'{}'))}catch(_){}
 const chSave=()=>{try{localStorage.setItem('g27chro',JSON.stringify(CH))}catch(_){}},chRun=()=>S.items.find(i=>i.running),chL=()=>{const L=S.items.filter(i=>i.cat!=='jal'&&!i.done&&!kids(i.id).length&&(i.running||i.id===CH.id||(N(i.start)<=TODAY&&N(i.end)>=TODAY))),o={mat:0,ai:1};return L.sort((a,b)=>(o[a.cat]??2)-(o[b.cat]??2))};
@@ -2383,7 +2399,7 @@ function sheetHTML(){if(!GSEL)return'';const[k,n]=GSEL.split('|');const C=FLORA[
    :`<p class="gstory lock">${svgI('lock','ic2')} ${it?TT('Termine','Finish')+` « ${esc(it.name)} » (${TT('étape','step')} ${f.rk}/${f.of}, ${TT('échéance','due')} ${fmt(f.end)}) `+TT('pour découvrir cette fleur, son histoire et comment l’avoir chez toi.','to discover this flower, its story and how to grow it.'):TT('Cette fleur est en réserve : elle se découvrira avec un futur objectif.','This flower is in reserve: a future goal will reveal it.')}</p>`}</div></div>`}
 function showSheet(){let el=document.getElementById('gsheetRoot');if(!el){el=document.createElement('div');el.id='gsheetRoot';document.body.appendChild(el)}el.innerHTML=sheetHTML()}
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let b;
-  if((b=t.closest('[data-ptab]'))){PTAB=b.dataset.ptab;try{localStorage.setItem('g27ptab',PTAB)}catch(_){}document.querySelectorAll('#gProg [data-ptab]').forEach(x=>x.classList.toggle('on',x.dataset.ptab===PTAB));renderProg();window.scrollTo(0,0);return}
+  if((b=t.closest('[data-ptab]'))){PTAB=b.dataset.ptab;try{localStorage.setItem('g27ptab',PTAB)}catch(_){}document.querySelectorAll('.seg [data-ptab]').forEach(x=>x.classList.toggle('on',x.dataset.ptab===PTAB));renderProg();window.scrollTo(0,0);return}
   if((b=t.closest('[data-gfl]'))){GSEL=b.dataset.gfl;showSheet();return}
   if(t.closest('.gsh')&&!t.closest('.gx'))return;
   if(t.closest('[data-gclose]')){GSEL=null;showSheet()}});
