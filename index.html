@@ -464,7 +464,7 @@ a.mini.lnk{display:inline-grid;place-items:center;text-decoration:none}
 #tsegs{position:relative;display:flex;align-items:center;min-width:0;overflow-x:auto;scrollbar-width:none;flex:0 1 auto}#tsegs::-webkit-scrollbar{display:none}#tsegs.ovf{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
 #tsegs .seg{width:auto;flex:none}#tsegs .seg button{flex:none;min-height:28px;padding:3px 11px;font-size:13px}
 #hd .ttlrow h1{flex:none;margin-right:0!important}.seg[hidden]{display:none!important}
-@media (max-width:760px){#hd .ttlrow{padding-right:38px;flex-wrap:wrap;row-gap:8px;column-gap:6px}#hd .ttlrow h1{padding-right:0}#hd .ttlrow #tsegs{flex:1 1 0}#hd .ttlrow .icbar{flex-basis:100%}#tsegs .seg button{padding:3px 5.5px;font-size:12px;min-height:28px}#tsegs .seg{gap:0}body.hasseg #hd h1{font-size:19px}#tsegs .seg{padding:2px}}
+@media (max-width:760px){#hd .ttlrow{padding-right:38px;flex-wrap:wrap;row-gap:8px;column-gap:6px}#hd .ttlrow h1{padding-right:0!important}#hd .ttlrow #tsegs{flex:1 1 0}#hd .ttlrow .icbar{flex-basis:100%}#tsegs .seg button{padding:3px 5.5px;font-size:12px;min-height:28px}#tsegs .seg{gap:0}body.hasseg #hd h1{font-size:19px}#tsegs .seg{padding:2px}}
 body.cours #hd>*:not(.ttlrow){display:none!important}body.cours #hd .ttlrow>.icbar{display:none!important}body.cours #hd .ttlrow{padding-right:52px}body.cours #hdSet{display:flex!important;position:absolute}
 #nav .tb[data-tab=set]{display:none!important}
 #hd h1{font-synthesis:none;-webkit-font-smoothing:antialiased;-webkit-text-stroke:.35px currentColor}
@@ -1226,7 +1226,7 @@ $('#ics').onclick=async()=>{
 };
 // reminders
 // mise à jour automatique de l'app installée : si une nouvelle version est en ligne, recharger
-const BUILD='2026.12.30-4';
+const BUILD='2026.12.30-5';
 if(!IN_CLAUDE){const upd=async()=>{if(document.hidden||!navigator.onLine)return;try{const r=await fetch('index.html',{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){setTimeout(upd,60000);return}try{const R=await navigator.serviceWorker?.getRegistration();await R?.update()}catch(_){}location.reload()}}catch(_){}};
   document.addEventListener('visibilitychange',upd);addEventListener('online',upd);setTimeout(upd,3000)}
